@@ -20,10 +20,17 @@
         .profile-btn img { width: 100%; height: 100%; object-fit: cover; display: none; }
         .school-status { background: #111; border: 1px solid #222; border-radius: 12px; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: #aaa;}
         .school-status strong { color: #fff; }
+        
+        /* НАВИГАЦИЯ */
         .tabs-nav { display: flex; background: #111; border: 1px solid #333; border-radius: 16px; padding: 5px; margin-bottom: 15px; position: relative; overflow: hidden; }
-        .tab-indicator { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(33.333% - 3.33px); background: #fff; border-radius: 12px; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 1; }
-        .tab-btn { flex: 1; background: none; border: none; color: #888; font-size: 13px; font-weight: bold; padding: 10px 0; border-radius: 12px; cursor: pointer; transition: color 0.3s; position: relative; z-index: 2; }
+        /* Ползунок теперь позиционируется в пикселях через JS */
+        .tab-indicator { position: absolute; top: 5px; bottom: 5px; left: 5px; background: #fff; border-radius: 12px; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 1; }
+        
+        .tab-btn { flex: 1; background: none; border: none; color: #888; font-size: 13px; font-weight: bold; padding: 10px 0; border-radius: 12px; cursor: pointer; transition: color 0.2s; position: relative; z-index: 2; }
+        /* Активный класс теперь меняет только цвет текста */
         .tab-btn.active { color: #000; }
+        .tab-btn.highlight { color: #000; } /* Класс для подсветки при перетаскивании */
+
         .tab-content { display: none; animation: fadeIn 0.4s ease; }
         .tab-content.active { display: block; }
         .card { background: #111; border: 1px solid #333; border-radius: 14px; padding: 10px 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
@@ -219,65 +226,101 @@
             }
         }
 
-        function switchTab(index) {
-            if (index < 0 || index > 2) return;
-            var tabs = document.querySelectorAll('.tab-btn');
-            var contents = document.querySelectorAll('.tab-content');
-            for (var i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove('active');
-                contents[i].classList.remove('active');
-            }
-            tabs[index].classList.add('active');
-            var tabNames = ['homework', 'grades', 'schedule'];
-            document.getElementById('tab-' + tabNames[index]).classList.add('active');
-            var indicator = document.getElementById('tab-indicator');
-            indicator.style.transform = 'translateX(' + (index * 100) + '%)';
-        }
-
+        // === ЛОГИКА ПЕРЕТАСКИВАНИЯ ВКЛАДОК ===
         var currentTabIndex = 0;
         var tabsNav = document.getElementById('tabs-nav');
-        var touchStartX = 0;
-        var isDragging = false;
         var indicator = document.getElementById('tab-indicator');
+        var tabButtons = document.querySelectorAll('.tab-btn');
+        var tabContents = document.querySelectorAll('.tab-content');
+        var tabNames = ['homework', 'grades', 'schedule'];
+        
+        var isDragging = false;
+        var startX = 0;
+        var currentTranslateX = 0;
+        var tabWidth = 0;
+
+        // Функция принудительного переключения контента (без анимации ползунка)
+        function updateContent(index) {
+            for (var i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove('active');
+                tabButtons[i].classList.remove('highlight');
+                tabContents[i].classList.remove('active');
+            }
+            tabButtons[index].classList.add('active');
+            tabButtons[index].classList.add('highlight');
+            document.getElementById('tab-' + tabNames[index]).classList.add('active');
+            currentTabIndex = index;
+        }
+
+        // Обычный клик по кнопке
+        function switchTab(index) {
+            if (index < 0 || index > 2) return;
+            updateContent(index);
+            indicator.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
+            var targetTranslate = index * tabWidth;
+            indicator.style.transform = 'translateX(' + targetTranslate + 'px)';
+        }
+
+        // Инициализация размеров ползунка при загрузке и повороте экрана
+        function initTabsWidth() {
+            tabWidth = tabsNav.offsetWidth / 3;
+            indicator.style.width = tabWidth + 'px';
+            indicator.style.transform = 'translateX(' + (currentTabIndex * tabWidth) + 'px)';
+        }
 
         tabsNav.addEventListener('touchstart', function(e) {
-            touchStartX = e.touches[0].clientX;
             isDragging = true;
-            indicator.style.transition = 'none';
+            startX = e.touches[0].clientX;
+            
+            // Берем текущую позицию ползунка перед началом движения
+            var matrix = new WebKitCSSMatrix(window.getComputedStyle(indicator).transform);
+            currentTranslateX = matrix.m41; 
+            
+            indicator.style.transition = 'none'; // Отключаем анимацию для мгновенного следования за пальцем
         });
 
         tabsNav.addEventListener('touchmove', function(e) {
             if (!isDragging) return;
-            var deltaX = e.touches[0].clientX - touchStartX;
-            var containerWidth = tabsNav.offsetWidth;
-            var deltaPercent = (deltaX / containerWidth) * 100;
-            var basePos = currentTabIndex * 33.333;
-            var newPos = Math.max(0, Math.min(66.666, basePos + deltaPercent));
-            indicator.style.transform = 'translateX(' + (newPos / 33.333) + '00%)';
+            
+            var deltaX = e.touches[0].clientX - startX;
+            var newTranslateX = currentTranslateX + deltaX;
+
+            // Ограничиваем движение рамками панели (от 0 до конца)
+            if (newTranslateX < 0) newTranslateX = 0;
+            if (newTranslateX > tabWidth * 2) newTranslateX = tabWidth * 2;
+
+            // Двигаем капсулу ровно за пальцем
+            indicator.style.transform = 'translateX(' + newTranslateX + 'px)';
+
+            // Вычисляем, над какой вкладкой сейчас ползунок (по его центру)
+            var capsuleCenter = newTranslateX + (tabWidth / 2);
+            var hoverIndex = Math.floor(capsuleCenter / tabWidth);
+            if (hoverIndex > 2) hoverIndex = 2;
+
+            // Если мы навели на новую вкладку, переключаем контент и цвет текста "на лету"
+            if (hoverIndex !== currentTabIndex) {
+                updateContent(hoverIndex);
+            }
         });
 
         tabsNav.addEventListener('touchend', function(e) {
             if (!isDragging) return;
             isDragging = false;
-            indicator.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
-            var touchEndX = e.changedTouches[0].clientX;
-            var deltaX = touchEndX - touchStartX;
-            var threshold = tabsNav.offsetWidth / 9;
-            if (deltaX > threshold && currentTabIndex > 0) {
-                currentTabIndex--;
-                switchTab(currentTabIndex);
-            } else if (deltaX < -threshold && currentTabIndex < 2) {
-                currentTabIndex++;
-                switchTab(currentTabIndex);
-            } else {
-                switchTab(currentTabIndex);
-            }
+            indicator.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)'; // Включаем анимацию обратно
+            
+            // Округляем до ближайшей вкладки
+            var capsuleCenter = parseInt(indicator.style.transform.replace('translateX(', '').replace('px)', '')) + (tabWidth / 2);
+            var finalIndex = Math.round(capsuleCenter / tabWidth);
+            
+            if (finalIndex < 0) finalIndex = 0;
+            if (finalIndex > 2) finalIndex = 2;
+
+            switchTab(finalIndex); // Магнитим капсулу к центру
         });
 
-        document.querySelectorAll('.tab-btn').forEach(function(btn, index) {
-            btn.addEventListener('click', function() { currentTabIndex = index; });
-        });
+        window.addEventListener('resize', initTabsWidth);
 
+        // === ОСТАЛЬНОЙ КОД ===
         function renderSubjects() {
             var container = document.getElementById('subjects-list');
             container.innerHTML = '';
@@ -437,7 +480,10 @@
             renderSchedule();
             applyProfileSettings(); 
             updateTimerDisplay();
-            switchTab(0);
+            
+            // Инициализация вкладок
+            initTabsWidth();
+            updateContent(0);
 
             var c = document.getElementById('waveCanvas');
             if(c) {

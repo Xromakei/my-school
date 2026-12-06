@@ -14,13 +14,15 @@
             color: #fff;
             overflow-x: hidden;
         }
-        /* Снег */
+        
+        /* Снег на заднем плане */
         #snow {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
             pointer-events: none;
             z-index: 0;
         }
+
         /* Основной контейнер */
         .app-container {
             position: relative;
@@ -31,6 +33,7 @@
             margin: 0 auto;
             min-height: 100vh;
         }
+
         /* Шапка */
         header {
             display: flex;
@@ -39,41 +42,48 @@
             margin-bottom: 30px;
         }
         
-        /* --- АНИМИРОВАННЫЙ ЛОГОТИП (Два круга) --- */
-        .animated-logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 80px;
-            height: 40px;
+        /* --- АНИМИРОВАННЫЙ ЛОГОТИП (Орбита) --- */
+        .logo-container {
+            width: 54px;
+            height: 54px;
             position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .orbit-system {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            /* Зацикленная анимация вращения */
+            animation: spin 3s linear infinite; 
         }
         .circle {
-            width: 38px;
-            height: 38px;
+            width: 26px;
+            height: 26px;
             border-radius: 50%;
             background: #fff;
             position: absolute;
-            /* Тонкая черная обводка для эффекта наложения, как на твоей картинке */
+            top: 50%;
+            left: 50%;
+            /* Обводка, чтобы при наложении они не сливались в одно пятно */
             border: 2px solid #000; 
-            box-shadow: 0 0 0 1px #fff; /* Чтобы круги не сливались в белое пятно */
+            box-shadow: 0 0 0 1px #fff; 
         }
-        .circle.left { left: 2px; animation: slideRight 2.5s infinite alternate ease-in-out; }
-        .circle.right { right: 2px; animation: slideLeft 2.5s infinite alternate ease-in-out; }
+        /* Позиционируем круги относительно центра */
+        .circle.left { transform: translate(-80%, -50%); }
+        .circle.right { transform: translate(-20%, -50%); }
 
-        @keyframes slideRight {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(14px); }
-        }
-        @keyframes slideLeft {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-14px); }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
         
+        /* Кнопка профиля */
         .profile-btn {
             width: 45px; height: 45px;
             border-radius: 50%;
-            background: #222;
+            background: rgba(34, 34, 34, 0.8);
             border: 2px solid #555;
             display: flex; justify-content: center; align-items: center;
             cursor: pointer;
@@ -99,7 +109,7 @@
             animation: slideUp 0.5s ease backwards;
             -webkit-tap-highlight-color: transparent;
         }
-        .card:active { transform: scale(0.97); background: #2a2a2a; }
+        .card:active { transform: scale(0.97); background: rgba(42, 42, 42, 0.9); }
         .card h2 { font-size: 18px; margin: 0; font-weight: 500; color: #fff; }
         .card .grade {
             font-size: 24px; font-weight: bold;
@@ -109,13 +119,13 @@
             border: 2px solid #fff;
         }
 
-        /* Экран деталей (ИСПРАВЛЕН: Теперь полупрозрачный) */
+        /* Экран деталей */
         .detail-screen {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            /* Делаем фон полупрозрачным, чтобы снег было видно */
-            background: rgba(0, 0, 0, 0.65); 
-            backdrop-filter: blur(15px); /* Размытие заднего фона */
+            /* Сделали фон более прозрачным (0.35), чтобы снег было видно */
+            background: rgba(0, 0, 0, 0.35); 
+            backdrop-filter: blur(8px); /* Уменьшили размытие для снега */
             z-index: 10;
             padding: 20px;
             padding-top: 40px;
@@ -126,16 +136,22 @@
         .detail-screen.active { transform: translateY(0); }
         
         .back-btn {
-            background: none; border: none; color: #fff;
-            font-size: 16px; cursor: pointer; padding: 0; margin-bottom: 30px;
-            display: flex; align-items: center; gap: 5px;
+            background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255,255,255,0.2); 
+            color: #fff; border-radius: 10px;
+            font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 30px;
+            display: inline-flex; align-items: center; gap: 5px;
             -webkit-tap-highlight-color: transparent;
+            backdrop-filter: blur(5px);
         }
-        .detail-title { font-size: 32px; margin: 0 0 10px 0; font-weight: 700; }
-        .detail-teacher { color: #aaa; font-size: 14px; margin-bottom: 30px; }
+        .back-btn:active { background: rgba(255, 255, 255, 0.2); }
+
+        .detail-title { font-size: 32px; margin: 0 0 10px 0; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .detail-teacher { color: #ccc; font-size: 14px; margin-bottom: 30px; }
+        
         .detail-box {
-            background: rgba(17, 17, 17, 0.8); border: 1px solid #333;
+            background: rgba(15, 15, 15, 0.8); border: 1px solid #333;
             border-radius: 15px; padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
         }
         .detail-box h3 { margin: 0 0 10px 0; font-size: 14px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
         .detail-box p { margin: 0; font-size: 16px; line-height: 1.5; }
@@ -148,7 +164,7 @@
         /* Профиль */
         .profile-modal {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7);
+            background: rgba(0,0,0,0.6);
             backdrop-filter: blur(10px);
             z-index: 20;
             display: flex; justify-content: center; align-items: center;
@@ -178,14 +194,17 @@
 </head>
 <body>
 
+    <!-- Снегопад (теперь он виден везде, даже за стеклом) -->
     <canvas id="snow"></canvas>
 
     <div class="app-container">
         <header>
-            <!-- Наш анимированный логотип вместо текста -->
-            <div class="animated-logo">
-                <div class="circle left"></div>
-                <div class="circle right"></div>
+            <!-- Обновленный орбитальный логотип -->
+            <div class="logo-container">
+                <div class="orbit-system">
+                    <div class="circle left"></div>
+                    <div class="circle right"></div>
+                </div>
             </div>
 
             <div class="profile-btn" onclick="openProfile(event)">
@@ -280,13 +299,13 @@
             let height = canvas.height = window.innerHeight;
             let particles = [];
             
-            for (let i = 0; i < 60; i++) {
+            for (let i = 0; i < 70; i++) {
                 particles.push({
                     x: Math.random() * width,
                     y: Math.random() * height,
-                    radius: Math.random() * 2 + 1,
+                    radius: Math.random() * 2.5 + 1, // Сделали снежинки чуть крупнее
                     density: Math.random() * 20 + 10,
-                    opacity: Math.random() * 0.5 + 0.3
+                    opacity: Math.random() * 0.6 + 0.4 // Сделали их ярче
                 });
             }
             

@@ -6,10 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <title>Дневник</title>
     <link rel="manifest" href="manifest.json">
-    
-    <!-- БИБЛИОТЕКА ДЛЯ ИИ (PUTER) -->
     <script src="https://js.puter.com/v2/"></script>
-
     <style>
         :root, [data-theme="dark"] { --bg: #000; --text: #fff; --card-bg: #111; --card-border: #333; --text-muted: #888; --indicator-bg: #fff; --indicator-text: #000; --nav-bg: rgba(20, 20, 20, 0.95); --particle: #fff; --glass-bg: rgba(15, 15, 15, 0.7); --glass-border: rgba(255, 255, 255, 0.1); --glass-inner-bg: rgba(30, 30, 30, 0.5); --ai-user-msg: #333; --ai-bot-msg: #1a1a1a; }
         [data-theme="light"] { --bg: #f2f2f2; --text: #111; --card-bg: #fff; --card-border: #ddd; --text-muted: #666; --indicator-bg: #111; --indicator-text: #fff; --nav-bg: rgba(255, 255, 255, 0.95); --particle: #aaa; --glass-bg: rgba(255, 255, 255, 0.7); --glass-border: rgba(0, 0, 0, 0.1); --glass-inner-bg: rgba(255, 255, 255, 0.5); --ai-user-msg: #e0e0e0; --ai-bot-msg: #fff; }
@@ -85,9 +82,18 @@
         .ai-msg { max-width: 80%; padding: 10px 15px; border-radius: 15px; font-size: 15px; line-height: 1.4; }
         .ai-msg.user { align-self: flex-end; background: var(--ai-user-msg); color: var(--text); border-bottom-right-radius: 2px; }
         .ai-msg.bot { align-self: flex-start; background: var(--ai-bot-msg); color: var(--text); border-bottom-left-radius: 2px; border: 1px solid var(--card-border); }
-        .ai-input-area { padding: 15px; background: var(--card-bg); border-top: 1px solid var(--card-border); display: flex; gap: 10px; }
-        .ai-input { flex: 1; background: var(--glass-inner-bg); border: 1px solid var(--card-border); color: var(--text); padding: 12px; border-radius: 20px; outline: none; font-size: 15px; }
+        
+        .ai-input-area { padding: 15px; background: var(--card-bg); border-top: 1px solid var(--card-border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .ai-input { flex: 1; background: var(--glass-inner-bg); border: 1px solid var(--card-border); color: var(--text); padding: 12px; border-radius: 20px; outline: none; font-size: 15px; min-width: 150px; }
+        
+        /* Кнопка прикрепления фото */
+        .ai-attach { background: var(--glass-inner-bg); border: 1px solid var(--card-border); color: var(--text); width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 20px; }
         .ai-send { background: #d81b60; color: white; border: none; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 20px; }
+        
+        /* Превью выбранного фото */
+        #ai-image-preview-container { display: none; width: 100%; padding: 0 15px 10px 15px; background: var(--card-bg); }
+        #ai-image-preview { max-height: 80px; border-radius: 10px; border: 1px solid var(--card-border); }
+        
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head><body data-theme="dark">
@@ -117,9 +123,19 @@
             <button class="back-btn" style="margin:0; padding:5px 10px;" onclick="closeAIChat()">Закрыть</button>
         </div>
         <div class="ai-messages" id="ai-messages">
-            <div class="ai-msg bot">Привет! Я твой ИИ-помощник. Я знаю твое расписание и домашки. Спрашивай!</div>
+            <div class="ai-msg bot">Привет! Я твой ИИ-помощник. Я знаю твое расписание и домашки. Спрашивай или прикрепи фото задания (📎)!</div>
         </div>
+        
+        <!-- Контейнер для превью фото -->
+        <div id="ai-image-preview-container">
+            <img id="ai-image-preview" src="">
+        </div>
+
         <div class="ai-input-area">
+            <!-- Скрытый инпут и кнопка для него -->
+            <input type="file" id="ai-image-input" accept="image/*" style="display: none;" onchange="handleImageSelect(event)">
+            <button class="ai-attach" onclick="document.getElementById('ai-image-input').click()">📎</button>
+            
             <input type="text" id="ai-input" class="ai-input" placeholder="Спроси что-нибудь..." onkeypress="handleAIKeyPress(event)">
             <button class="ai-send" onclick="sendAIMessage()">➤</button>
         </div>
@@ -161,6 +177,7 @@
     </div>    <script>
         window.onerror = function(msg) { alert("Ошибка в коде: " + msg); };
 
+        // --- ИСПРАВЛЕННОЕ РАСПИСАНИЕ ---
         var schoolData = [
             { subject: "Алгебра", grade: "5", history: [5, 4, 5, 5, 3, 4, 5], homework: "Стр. 45, № 12, 13.", teacher: "Кадочникова А.В." },
             { subject: "Геометрия", grade: "4", history: [4, 4, 5, 3, 4], homework: "Упражнение 120.", teacher: "Кадочникова А.В." },
@@ -188,44 +205,79 @@
         };
 
         var bells = [ { start: "08:00", end: "08:40" }, { start: "08:45", end: "09:25" }, { start: "09:45", end: "10:25" }, { start: "10:45", end: "11:25" }, { start: "11:45", end: "12:25" }, { start: "12:30", end: "13:10" } ];
-
         function timeToMins(timeStr) { var parts = timeStr.split(':'); return parseInt(parts[0]) * 60 + parseInt(parts[1]); }
 
-        // === ЛОГИКА ИИ (PUTER.JS) ===
+        // === ЛОГИКА ИИ И ФОТО ===
+        var currentBase64Image = null; // Переменная для хранения фото
+
         function openAIChat() { document.getElementById('ai-chat').classList.add('active'); }
         function closeAIChat() { document.getElementById('ai-chat').classList.remove('active'); }
         function handleAIKeyPress(e) { if (e.key === 'Enter') sendAIMessage(); }
         function appendMessage(text, sender) { var msgs = document.getElementById('ai-messages'); var div = document.createElement('div'); div.className = 'ai-msg ' + sender; div.innerText = text; msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight; }
 
+        // Обработка выбора фото
+        function handleImageSelect(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                currentBase64Image = e.target.result;
+                document.getElementById('ai-image-preview').src = currentBase64Image;
+                document.getElementById('ai-image-preview-container').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
         async function sendAIMessage() {
-            var input = document.getElementById('ai-input'); var text = input.value.trim(); if (!text) return;
-            appendMessage(text, 'user'); input.value = '';
-            appendMessage("Думаю...", 'bot'); var msgs = document.getElementById('ai-messages'); var loadingMsg = msgs.lastChild;
+            var input = document.getElementById('ai-input'); var text = input.value.trim(); 
+            if (!text && !currentBase64Image) return;
+
+            // Выводим сообщение пользователя
+            if (text) appendMessage(text, 'user');
+            else appendMessage("[Фото задания]", 'user'); 
+            
+            input.value = '';
+            appendMessage("Смотрю и думаю...", 'bot'); 
+            var msgs = document.getElementById('ai-messages'); 
+            var loadingMsg = msgs.lastChild;
 
             var now = new Date();
             var today = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'][now.getDay()];
             var timeStr = now.getHours() + ":" + (now.getMinutes() < 10 ? '0' + now.getMinutes() : now.getMinutes());
 
-            var context = "Ты — умный ИИ-помощник в школьном дневнике. Отвечай кратко, дружелюбно и по делу.\n";
-context += "Сейчас " + today + ", время " + timeStr + ".\n";
-context += "Расписание звонков: 1) 8:00-8:40, 2) 8:45-9:25, 3) 9:45-10:25, 4) 10:45-11:25, 5) 11:45-12:25, 6) 12:30-13:10.\n";
-
-// ТЕПЕРЬ ПЕРЕДАЕМ ПОЛНОЕ РАСПИСАНИЕ НА ВСЮ НЕДЕЛЮ
-context += "ПОЛНОЕ РАСПИСАНИЕ НА НЕДЕЛЮ:\n";
-for (var day in scheduleData) {
-    if (scheduleData.hasOwnProperty(day)) {
-        context += day + ": " + scheduleData[day].map((s, i) => (i+1) + ". " + s.subject).join(", ") + "\n";
-    }
-}
-
-context += "\nДомашние задания: " + schoolData.map(s => s.subject + ": " + s.homework).join(" | ") + ".\n";
-context += "ВАЖНО: Если ученик спрашивает про 'завтра', сначала определи, какой завтра день недели, и найди этот день в полном расписании выше. НЕ ВЫДУМЫВАЙ уроки, бери их строго из списка.\n";
-context += "Вопрос ученика: " + text;
+            var context = "Ты — умный ИИ-помощник в школьном дневнике. Отвечай кратко и по делу. Если ученик прислал фото задания, реши его и дай подробный ответ.\n";
+            context += "Сейчас " + today + ", время " + timeStr + ".\n";
+            context += "Расписание звонков: 1) 8:00-8:40, 2) 8:45-9:25, 3) 9:45-10:25, 4) 10:45-11:25, 5) 11:45-12:25, 6) 12:30-13:10.\n";
+            context += "ПОЛНОЕ РАСПИСАНИЕ НА НЕДЕЛЮ:\n";
+            for (var day in scheduleData) { if (scheduleData.hasOwnProperty(day)) { context += day + ": " + scheduleData[day].map((s, i) => (i+1) + ". " + s.subject).join(", ") + "\n"; } }
+            context += "\nДомашние задания: " + schoolData.map(s => s.subject + ": " + s.homework).join(" | ") + ".\n";
+            context += "ВАЖНОЕ ПРАВИЛО: Если спрашивают про уроки, бери данные строго из расписания. Не выдумывай.\n";
+            context += "Вопрос ученика: " + (text || "Помоги с заданием на фото.");
 
             try {
-                // Вызов Puter.js (без ключей и CORS)
-                const response = await puter.ai.chat(context, { model: 'gpt-4o-mini' });
+                // Формируем запрос для Puter.js (с картинкой или без)
+                var messages = [];
+                
+                if (currentBase64Image) {
+                    messages = [
+                        { role: "user", content: [
+                            { type: "text", text: context },
+                            { type: "image_url", image_url: { url: currentBase64Image } }
+                        ]}
+                    ];
+                } else {
+                    messages = [{ role: "user", content: context }];
+                }
+
+                // Отправляем в ИИ (используем gpt-4o, так как он умеет читать картинки)
+                const response = await puter.ai.chat(messages, { model: 'gpt-4o' });
                 loadingMsg.innerText = response;
+
+                // Очищаем фото после отправки
+                currentBase64Image = null;
+                document.getElementById('ai-image-preview').src = '';
+                document.getElementById('ai-image-preview-container').style.display = 'none';
+
             } catch (error) {
                 loadingMsg.innerText = "Ошибка ИИ: " + error.message + ". Попробуй еще раз.";
             }
@@ -289,24 +341,4 @@ context += "Вопрос ученика: " + text;
 
         var particleArray = []; var canvas, ctx;
         function initCanvas() { canvas = document.getElementById('snow'); ctx = canvas.getContext('2d'); canvas.width = window.innerWidth; canvas.height = window.innerHeight; particleArray = []; for (var i = 0; i < 70; i++) { particleArray.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 3 + 1, d: Math.random() * 2 + 1, sway: Math.random() * 2 + 1, rot: Math.random() * 360, rotSpeed: Math.random() * 2 - 1 }); } }
-        function drawParticles() { ctx.clearRect(0, 0, canvas.width, canvas.height); var isSakura = document.body.getAttribute('data-theme') === 'sakura'; var particleColor = getComputedStyle(document.body).getPropertyValue('--particle').trim(); for (var i = 0; i < particleArray.length; i++) { var p = particleArray[i]; ctx.fillStyle = particleColor; ctx.beginPath(); if (isSakura) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180); ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); p.rot += p.rotSpeed; } else { ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); } p.y += p.d; p.x += Math.sin(p.y / 50) * p.sway * 0.5; if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; } } requestAnimationFrame(drawParticles); }
-
-        window.onload = function() {
-            try {
-                applySystemTheme(); updateSchoolStatus(); setInterval(updateSchoolStatus, 30000);
-                renderSubjects(); renderAllGrades(); renderSchedule(); applyProfileSettings(); updateTimerDisplay(); switchTab(0);
-                initCanvas(); drawParticles();
-                var c = document.getElementById('waveCanvas');
-                if(c) {
-                    var wctx = c.getContext('2d'); c.width = 60; c.height = 40; var offset = 0;
-                    function drawWave() { wctx.clearRect(0,0,60,40); wctx.beginPath(); wctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--text').trim(); wctx.lineWidth = 2; for (var x = 0; x <= 60; x++) { var y = 20 + Math.sin((x/60)*Math.PI*2 + offset) * 8; if (x===0) wctx.moveTo(x,y); else wctx.lineTo(x,y); } wctx.stroke(); offset += 0.1; requestAnimationFrame(drawWave); }
-                    drawWave();
-                }
-            } catch (e) {
-                alert("Ошибка при загрузке: " + e.message);
-            }
-        };
-        window.addEventListener('resize', initCanvas);
-    </script>
-</body>
-</html>
+        function drawParticles() { ctx.clearRect(0, 0, canvas.width, canvas.height); var isSakura = document.body.getAttribute('data-theme') === 'sakura'; var particleColor = getComputedStyle(document.body).getPropertyValue('--particle').trim(); for (var i = 0; i < particleArray.length; i++) { var p = particleArray[i]; ctx.fillStyle = particleColor; ctx.beginPath(); if (isSakura) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180); ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); p.rot += p.rotSpee

@@ -12,7 +12,12 @@
     <title>Дневник</title>
     <link rel="manifest" href="manifest.json">
     <style>
-        * { box-sizing: border-box; }
+        /* УБИРАЕМ СИНЮЮ ОБВОДКУ ПРИ НАЖАТИИ */
+        * { 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+        
         body { margin: 0; font-family: sans-serif; background-color: #000; color: #fff; overflow-x: hidden; }
         #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
         .app-container { position: relative; z-index: 1; padding: 15px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; }
@@ -25,9 +30,48 @@
         .school-status { background: #111; border: 1px solid #222; border-radius: 12px; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: #aaa;}
         .school-status strong { color: #fff; }
         
-        .tabs-nav { display: flex; background: #111; border: 1px solid #333; border-radius: 16px; padding: 5px; margin-bottom: 15px; }
-        .tab-btn { flex: 1; background: none; border: none; color: #888; font-size: 13px; font-weight: bold; padding: 10px 0; border-radius: 12px; cursor: pointer; transition: 0.3s; }
-        .tab-btn.active { background: #fff; color: #000; }
+        /* ОБНОВЛЕННАЯ НАВИГАЦИЯ С ПОЛЗУНКОМ */
+        .tabs-nav { 
+            display: flex; 
+            background: #111; 
+            border: 1px solid #333; 
+            border-radius: 16px; 
+            padding: 5px; 
+            margin-bottom: 15px; 
+            position: relative; /* Важно для ползунка */
+            overflow: hidden;
+        }
+        
+        /* Сам белый ползунок */
+        .tab-indicator {
+            position: absolute;
+            top: 5px;
+            bottom: 5px;
+            left: 5px;
+            width: calc(33.333% - 3.33px); /* 1/3 ширины минус отступы */
+            background: #fff;
+            border-radius: 12px;
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            z-index: 1;
+        }
+
+        .tab-btn { 
+            flex: 1; 
+            background: none; 
+            border: none; 
+            color: #888; 
+            font-size: 13px; 
+            font-weight: bold; 
+            padding: 10px 0; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: color 0.3s; 
+            position: relative;
+            z-index: 2; /* Текст поверх ползунка */
+        }
+        
+        /* Активная кнопка становится черной (текст), фон делает ползунок */
+        .tab-btn.active { color: #000; }
         
         .tab-content { display: none; animation: fadeIn 0.4s ease; }
         .tab-content.active { display: block; }
@@ -94,10 +138,13 @@
             <span id="status-time"></span>
         </div>
         
-        <div class="tabs-nav">
-            <button class="tab-btn active" onclick="switchTab('homework', this)">Домашка</button>
-            <button class="tab-btn" onclick="switchTab('grades', this)">Оценки</button>
-            <button class="tab-btn" onclick="switchTab('schedule', this)">Расписание</button>
+        <div class="tabs-nav" id="tabs-nav">
+            <!-- Волшебный ползунок -->
+            <div class="tab-indicator" id="tab-indicator"></div>
+            
+            <button class="tab-btn active" onclick="switchTab(0)">Домашка</button>
+            <button class="tab-btn" onclick="switchTab(1)">Оценки</button>
+            <button class="tab-btn" onclick="switchTab(2)">Расписание</button>
         </div>
         
         <div id="tab-homework" class="tab-content active"><div id="subjects-list"></div></div>
@@ -185,15 +232,75 @@
             }
         }
 
-        function switchTab(name, btn) {
+        // === ЛОГИКА ПЕРЕКЛЮЧЕНИЯ ВКЛАДОК С ПОЛЗУНКОМ ===
+        var currentTab = 0;
+        var tabNames = ['homework', 'grades', 'schedule'];
+        
+        function switchTab(index) {
+            if (index < 0 || index > 2) return;
+            currentTab = index;
+            
             var tabs = document.querySelectorAll('.tab-btn');
             var contents = document.querySelectorAll('.tab-content');
-            for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
-            for (var i = 0; i < contents.length; i++) contents[i].classList.remove('active');
-            btn.classList.add('active');
-            document.getElementById('tab-' + name).classList.add('active');
+            
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+                contents[i].classList.remove('active');
+            }
+            
+            tabs[index].classList.add('active');
+            document.getElementById('tab-' + tabNames[index]).classList.add('active');
+            
+            // Двигаем белый ползунок
+            var indicator = document.getElementById('tab-indicator');
+            indicator.style.transform = 'translateX(' + (index * 100) + '%)';
         }
 
+        // Свайп по самой панели вкладок
+        var tabsNav = document.getElementById('tabs-nav');
+        var touchStartX = 0;
+        var isDragging = false;
+        var indicator = document.getElementById('tab-indicator');
+
+        tabsNav.addEventListener('touchstart', function(e) {
+            touchStartX = e.touches[0].clientX;
+            isDragging = true;
+            indicator.style.transition = 'none'; // Отключаем анимацию, пока тянем пальцем
+        });
+
+        tabsNav.addEventListener('touchmove', function(e) {
+            if (!isDragging) return;
+            var deltaX = e.touches[0].clientX - touchStartX;
+            var containerWidth = tabsNav.offsetWidth;
+            var deltaPercent = (deltaX / containerWidth) * 100;
+            
+            // Вычисляем, на сколько процентов сдвинуть ползунок
+            var basePos = currentTab * 33.333; // 3 вкладки = 33.3% на каждую
+            // Ограничиваем ползунок рамками (от 0 до 66.6%)
+            var newPos = Math.max(0, Math.min(66.666, basePos + deltaPercent));
+            
+            indicator.style.transform = 'translateX(' + (newPos / 33.333) + '00%)';
+        });
+
+        tabsNav.addEventListener('touchend', function(e) {
+            if (!isDragging) return;
+            isDragging = false;
+            indicator.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)'; // Включаем обратно
+            
+            var touchEndX = e.changedTouches[0].clientX;
+            var deltaX = touchEndX - touchStartX;
+            var threshold = tabsNav.offsetWidth / 3 / 3; // Порог срабатывания (треть ширины вкладки)
+            
+            if (deltaX > threshold && currentTab > 0) {
+                switchTab(currentTab - 1);
+            } else if (deltaX < -threshold && currentTab < 2) {
+                switchTab(currentTab + 1);
+            } else {
+                switchTab(currentTab); // Возвращаем на место, если не дотянули
+            }
+        });
+
+        // === ОСТАЛЬНЫЕ ФУНКЦИИ ===
         function renderSubjects() {
             var container = document.getElementById('subjects-list');
             container.innerHTML = '';
@@ -337,7 +444,6 @@
             }
         }
 
-        // ТАЙМЕР: Загружаем сохраненное время
         var totalTime = parseInt(localStorage.getItem('appTotalTime')) || 0;
         
         function updateTimerDisplay() {
@@ -348,7 +454,6 @@
             if (el) el.innerText = h + ':' + m + ':' + s;
         }
 
-        // Запускаем счетчик
         setInterval(function() {
             totalTime++;
             localStorage.setItem('appTotalTime', totalTime);
@@ -361,10 +466,11 @@
             renderAllGrades();
             renderSchedule();
             applyProfileSettings(); 
-            
-            // Сразу показываем время при загрузке
             updateTimerDisplay();
             
+            // Инициализация ползунка
+            switchTab(0);
+
             var c = document.getElementById('waveCanvas');
             if(c) {
                 var ctx = c.getContext('2d');

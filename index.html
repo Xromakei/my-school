@@ -9,7 +9,7 @@
     <title>Дневник</title>
     <link rel="manifest" href="manifest.json">
     <style>
-        /* ТЕМЫ (CSS ПЕРЕМЕННЫЕ) */
+        /* ТЕМЫ */
         :root, [data-theme="dark"] {
             --bg: #000000;
             --text: #ffffff;
@@ -34,34 +34,45 @@
             --particle: #aaaaaa;
         }
 
+        /* НОВАЯ ТЕМА САКУРА (Градиент Небо -> Поле) */
         [data-theme="sakura"] {
-            --bg: #fff0f5;
-            --text: #d81b60;
-            --card-bg: #ffffff;
-            --card-border: #f8bbd0;
-            --text-muted: #f06292;
+            /* Градиент: Голубое небо -> Светлое -> Розовое поле */
+            --bg: linear-gradient(to bottom, #87CEEB 0%, #d4f1ff 35%, #ffd1dc 70%, #ffb7c5 100%);
+            --text: #333333;
+            --card-bg: rgba(255, 255, 255, 0.75); /* Полупрозрачные карточки */
+            --card-border: rgba(216, 27, 96, 0.2);
+            --text-muted: #666666;
             --indicator-bg: #d81b60;
             --indicator-text: #ffffff;
-            --nav-bg: rgba(255, 240, 245, 0.95);
-            --particle: #ffb7c5;
+            --nav-bg: rgba(255, 255, 255, 0.85);
+            --particle: #ff69b4; /* Ярко-розовые лепестки */
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { margin: 0; font-family: sans-serif; background-color: var(--bg); color: var(--text); overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
-        #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
         
+        /* background вместо background-color, чтобы работал градиент */
+        body { 
+            margin: 0; 
+            font-family: sans-serif; 
+            background: var(--bg); 
+            background-attachment: fixed; /* Градиент не скроллится */
+            color: var(--text); 
+            overflow-x: hidden; 
+            transition: background 0.5s, color 0.3s; 
+        }
+        
+        #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
         .app-container { position: relative; z-index: 1; padding: 15px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 120px; }
         
         header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
         .wave-container { width: 60px; height: 40px; }
-        
         .header-right { display: flex; gap: 10px; }
         
-        .icon-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--card-bg); border: 2px solid var(--card-border); display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; transition: 0.3s; }
+        .icon-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--card-bg); backdrop-filter: blur(5px); border: 2px solid var(--card-border); display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; transition: 0.3s; }
         .icon-btn svg { width: 24px; height: 24px; fill: var(--text); }
         .profile-btn img { width: 100%; height: 100%; object-fit: cover; display: none; }
         
-        .school-status { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: var(--text-muted); }
+        .school-status { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: var(--text-muted); }
         .school-status strong { color: var(--text); }
         
         /* НАВИГАЦИЯ */
@@ -72,12 +83,13 @@
 
         .tab-content { display: none; animation: fadeIn 0.4s ease; }
         .tab-content.active { display: block; }
-        .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; color: var(--text); }
+        
+        .card { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; color: var(--text); }
         .card h2 { font-size: 15px; margin: 0; font-weight: 500; }
         .card .grade { font-size: 18px; font-weight: bold; width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--text); }
         
         .schedule-grid { display: flex; flex-direction: column; gap: 12px; }
-        .day-block { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 15px; color: var(--text); transition: 0.3s; }
+        .day-block { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 16px; padding: 15px; color: var(--text); transition: 0.3s; }
         .day-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; }
         .lesson-item { display: flex; gap: 10px; padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--card-border); }
         .lesson-item:last-child { border-bottom: none; }
@@ -86,16 +98,16 @@
         .lesson-subject { font-weight: 500; margin-bottom: 2px; }
         .lesson-teacher { color: var(--text-muted); font-size: 11px; }
         
-        .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); opacity: 0.98; backdrop-filter: blur(15px); z-index: 200; padding: 20px; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; color: var(--text); }
+        .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); background-attachment: fixed; opacity: 0.98; backdrop-filter: blur(15px); z-index: 200; padding: 20px; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; color: var(--text); }
         .slide-screen.active { transform: translateX(0); }
-        .back-btn { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text); border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; }
+        .back-btn { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); color: var(--text); border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; }
         .detail-title { font-size: 32px; margin: 0 0 5px 0; }
         .detail-teacher { color: var(--text-muted); font-size: 14px; margin-bottom: 25px; }
-        .detail-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 15px; padding: 20px; margin-bottom: 20px; }
+        .detail-box { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 15px; padding: 20px; margin-bottom: 20px; }
         .detail-box h3 { margin: 0 0 10px 0; font-size: 13px; color: var(--text-muted); }
         .detail-box p { margin: 0; font-size: 15px; line-height: 1.5; }
         
-        .grades-wall { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 15px; padding: 20px; }
+        .grades-wall { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 15px; padding: 20px; }
         .grades-wall h3 { margin: 0 0 15px 0; font-size: 13px; color: var(--text-muted); }
         .grades-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
         .grade-chip { width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; font-weight: bold; border: 2px solid var(--text-muted); background: var(--card-bg); color: var(--text); }
@@ -108,12 +120,11 @@
         .input-field { width: 100%; background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text); padding: 15px; border-radius: 12px; font-size: 16px; margin-bottom: 15px; outline: none; }
         .input-field:focus { border-color: var(--text); }
 
-        /* МОДАЛКА ВЫБОРА ТЕМЫ */
         .theme-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 300; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s; }
         .theme-modal.active { opacity: 1; pointer-events: all; }
-        .theme-content { background: var(--card-bg); border: 1px solid var(--card-border); padding: 20px; border-radius: 20px; width: 80%; max-width: 300px; text-align: center; transform: scale(0.9); transition: 0.3s; color: var(--text); }
+        .theme-content { background: var(--bg); border: 1px solid var(--card-border); padding: 20px; border-radius: 20px; width: 80%; max-width: 300px; text-align: center; transform: scale(0.9); transition: 0.3s; color: var(--text); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
         .theme-modal.active .theme-content { transform: scale(1); }
-        .theme-option { display: block; width: 100%; padding: 12px; margin-bottom: 10px; background: var(--bg); color: var(--text); border: 1px solid var(--card-border); border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .theme-option { display: block; width: 100%; padding: 12px; margin-bottom: 10px; background: var(--card-bg); color: var(--text); border: 1px solid var(--card-border); border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
         .theme-option:last-child { margin-bottom: 0; }
         
         #error-box { display: none; color: #f44; background: rgba(255, 0, 0, 0.1); padding: 15px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; }
@@ -146,7 +157,6 @@
         <div id="tab-schedule" class="tab-content"><div class="schedule-grid" id="schedule-list"></div></div>
     </div>
 
-    <!-- Модалка выбора темы -->
     <div class="theme-modal" id="theme-modal" onclick="closeThemeModal()">
         <div class="theme-content" onclick="event.stopPropagation()">
             <h2 style="margin-top:0; margin-bottom:15px;">Выбор темы</h2>
@@ -154,11 +164,10 @@
             <button class="theme-option" onclick="setTheme('light')">Светлая ☀️</button>
             <button class="theme-option" onclick="setTheme('auto')">Системная ⚙️</button>
             <button class="theme-option" onclick="setTheme('sakura')" style="color: #d81b60;">Сакура 🌸</button>
-            <button class="back-btn" style="margin-top: 15px; margin-bottom: 0;" onclick="closeThemeModal()">Закрыть</button>
+            <button class="back-btn" style="margin-top: 15px; margin-bottom: 0; width: 100%;" onclick="closeThemeModal()">Закрыть</button>
         </div>
     </div>
 
-    <!-- Меню внизу -->
     <div class="tabs-nav" id="tabs-nav">
         <div class="tab-indicator" id="tab-indicator"></div>
         <button class="tab-btn active" onclick="switchTab(0)">Домашка</button>
@@ -199,7 +208,6 @@
         if (box) { box.style.display = 'block'; box.innerHTML = 'Ошибка: ' + msg; }
     };
 
-    // --- ДАННЫЕ ---
     var schoolData = [
         { subject: "Алгебра", grade: "5", history: [5, 4, 5, 5, 3, 4, 5], homework: "Стр. 45, № 12, 13.", teacher: "Кадочникова А.В." },
         { subject: "Геометрия", grade: "4", history: [4, 4, 5, 3, 4], homework: "Упражнение 120.", teacher: "Кадочникова А.В." },
@@ -238,8 +246,7 @@
     function timeToMins(timeStr) {
         var parts = timeStr.split(':');
         return parseInt(parts[0]) * 60 + parseInt(parts[1]);
-    }        // --- ЛОГИКА ТЕМ ---
-        function openThemeModal() { document.getElementById('theme-modal').classList.add('active'); }
+    }        function openThemeModal() { document.getElementById('theme-modal').classList.add('active'); }
         function closeThemeModal() { document.getElementById('theme-modal').classList.remove('active'); }
 
         function applySystemTheme() {
@@ -258,12 +265,10 @@
             closeThemeModal();
         }
 
-        // Следим за сменой системной темы
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
             if ((localStorage.getItem('appTheme') || 'dark') === 'auto') applySystemTheme();
         });
 
-        // --- СТАТУС УРОКОВ ---
         function updateSchoolStatus() {
             var days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
             var today = days[new Date().getDay()];
@@ -305,7 +310,6 @@
             if (!foundStatus) { statusText.innerHTML = 'Время вне расписания'; statusTime.innerHTML = 'Отдыхай'; }
         }
 
-        // --- ЛОГИКА СВАЙПА ---
         var currentTabIndex = 0;
         var tabsNav = document.getElementById('tabs-nav');
         var indicator = document.getElementById('tab-indicator');
@@ -356,7 +360,6 @@
             indicator.style.transform = 'translateX(' + (currentTabIndex * 100) + '%)';
         });
 
-        // --- РЕНДЕР ---
         function renderSubjects() {
             var container = document.getElementById('subjects-list'); container.innerHTML = '';
             for (var i = 0; i < schoolData.length; i++) {
@@ -395,7 +398,6 @@
             }
         }
 
-        // --- ЭКРАНЫ И ПРОФИЛЬ ---
         function openDetail(item) {
             document.getElementById('detail-subject').innerText = item.subject;
             document.getElementById('detail-teacher').innerText = 'Учитель: ' + item.teacher;
@@ -453,23 +455,18 @@
         }
         setInterval(function() { totalTime++; localStorage.setItem('appTotalTime', totalTime); updateTimerDisplay(); }, 1000);
 
-        // --- АНИМАЦИЯ (СНЕГ И САКУРА) ---
         var particleArray = [];
         var canvas, ctx;
         
         function initCanvas() {
-            canvas = document.getElementById('snow');
-            ctx = canvas.getContext('2d');
+            canvas = document.getElementById('snow'); ctx = canvas.getContext('2d');
             canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-            
             particleArray = [];
             for (var i = 0; i < 70; i++) {
                 particleArray.push({
                     x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-                    r: Math.random() * 3 + 1, d: Math.random() * 2 + 1, // Скорость падения
-                    sway: Math.random() * 2 + 1, // Амплитуда покачивания
-                    rot: Math.random() * 360, // Угол поворота для лепестка
-                    rotSpeed: Math.random() * 2 - 1 // Скорость вращения
+                    r: Math.random() * 3 + 1, d: Math.random() * 2 + 1,
+                    sway: Math.random() * 2 + 1, rot: Math.random() * 360, rotSpeed: Math.random() * 2 - 1
                 });
             }
         }
@@ -480,42 +477,24 @@
             var particleColor = getComputedStyle(document.body).getPropertyValue('--particle').trim();
 
             for (var i = 0; i < particleArray.length; i++) {
-                var p = particleArray[i];
-                ctx.fillStyle = particleColor;
-                ctx.beginPath();
+                var p = particleArray[i]; ctx.fillStyle = particleColor; ctx.beginPath();
                 
                 if (isSakura) {
-                    // Рисуем лепесток (эллипс)
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate(p.rot * Math.PI / 180);
-                    ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.7, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                    p.rot += p.rotSpeed; // Вращение
+                    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+                    ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                    p.rot += p.rotSpeed;
                 } else {
-                    // Рисуем снежинку (круг)
-                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
                 }
 
-                // Движение
-                p.y += p.d;
-                p.x += Math.sin(p.y / 50) * p.sway * 0.5;
-
-                // Респавн
-                if (p.y > canvas.height) {
-                    p.y = -10;
-                    p.x = Math.random() * canvas.width;
-                }
+                p.y += p.d; p.x += Math.sin(p.y / 50) * p.sway * 0.5;
+                if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
             }
             requestAnimationFrame(drawParticles);
         }
 
         window.onload = function() {
-            applySystemTheme(); // Загружаем тему
-            updateSchoolStatus();
-            setInterval(updateSchoolStatus, 30000);
+            applySystemTheme(); updateSchoolStatus(); setInterval(updateSchoolStatus, 30000);
             renderSubjects(); renderAllGrades(); renderSchedule();
             applyProfileSettings(); updateTimerDisplay(); switchTab(0);
             initCanvas(); drawParticles();
@@ -525,7 +504,7 @@
                 var wctx = c.getContext('2d'); c.width = 60; c.height = 40; var offset = 0;
                 function drawWave() {
                     wctx.clearRect(0,0,60,40); wctx.beginPath();
-                    wctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--text').trim(); // Волна под цвет текста
+                    wctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--text').trim(); 
                     wctx.lineWidth = 2;
                     for (var x = 0; x <= 60; x++) {
                         var y = 20 + Math.sin((x/60)*Math.PI*2 + offset) * 8;

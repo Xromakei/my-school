@@ -12,45 +12,27 @@
         
         .app-container { position: relative; z-index: 1; padding: 20px; padding-top: 20px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; }
         
-        /* Шапка */
         header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
         .wave-container { width: 60px; height: 40px; position: relative; display: flex; align-items: center; justify-content: center; }
         .wave-canvas { width: 100%; height: 100%; }
-        .profile-btn { width: 45px; height: 45px; border-radius: 50%; background: rgba(34, 34, 34, 0.8); border: 2px solid #555; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.3s; -webkit-tap-highlight-color: transparent; backdrop-filter: blur(10px); }
-        .profile-btn:active { transform: scale(0.9); background: #444; }
+        .profile-btn { width: 45px; height: 45px; border-radius: 50%; background: rgba(34, 34, 34, 0.8); border: 2px solid #555; display: flex; justify-content: center; align-items: center; cursor: pointer; backdrop-filter: blur(10px); }
         .profile-btn svg { width: 24px; height: 24px; fill: #fff; }
 
-        /* Инфо-строка о конце уроков */
-        .school-status {
-            background: rgba(20, 20, 20, 0.6);
-            backdrop-filter: blur(10px);
-            border: 1px solid #222;
-            border-radius: 12px;
-            padding: 10px 15px;
-            margin-bottom: 20px;
-            font-size: 13px;
-            color: #aaa;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        .school-status { background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(10px); border: 1px solid #222; border-radius: 12px; padding: 10px 15px; margin-bottom: 20px; font-size: 13px; color: #aaa; display: flex; justify-content: space-between; align-items: center; }
         .school-status strong { color: #fff; font-weight: 600; }
 
-        /* Навигация */
         .tabs-nav { display: flex; background: rgba(20, 20, 20, 0.8); backdrop-filter: blur(10px); border: 1px solid #333; border-radius: 16px; padding: 5px; margin-bottom: 20px; position: relative; z-index: 2; }
-        .tab-btn { flex: 1; background: none; border: none; color: #888; font-size: 15px; font-weight: 600; padding: 12px 0; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; -webkit-tap-highlight-color: transparent; }
+        .tab-btn { flex: 1; background: none; border: none; color: #888; font-size: 15px; font-weight: 600; padding: 12px 0; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; }
         .tab-btn.active { background: #fff; color: #000; box-shadow: 0 2px 10px rgba(255,255,255,0.2); }
 
         .tab-content { display: none; animation: fadeIn 0.4s ease; }
         .tab-content.active { display: block; }
 
-        /* Карточки */
         .card { background: rgba(20, 20, 20, 0.8); backdrop-filter: blur(10px); border: 1px solid #333; border-radius: 18px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); animation: slideUp 0.5s ease backwards; }
         .card:active { transform: scale(0.97); background: rgba(42, 42, 42, 0.9); }
         .card h2 { font-size: 17px; margin: 0; font-weight: 500; color: #fff; }
         .card .grade { font-size: 22px; font-weight: bold; width: 42px; height: 42px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid #fff; flex-shrink: 0; }
 
-        /* Расписание */
         .schedule-grid { display: flex; flex-direction: column; gap: 15px; }
         .day-block { background: rgba(20, 20, 20, 0.8); backdrop-filter: blur(10px); border: 1px solid #333; border-radius: 16px; padding: 15px; }
         .day-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; color: #fff; }
@@ -61,7 +43,6 @@
         .lesson-subject { font-weight: 500; margin-bottom: 2px; }
         .lesson-teacher { color: #888; font-size: 12px; }
 
-        /* Экран деталей */
         .detail-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(8px); z-index: 10; padding: 20px; padding-top: 40px; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; }
         .detail-screen.active { transform: translateY(0); }
         .back-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 5px; backdrop-filter: blur(5px); }
@@ -72,17 +53,15 @@
         .detail-box h3 { margin: 0 0 10px 0; font-size: 13px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
         .detail-box p { margin: 0; font-size: 15px; line-height: 1.5; }
 
-        /* Стена оценок */
         .grades-wall { background: rgba(15, 15, 15, 0.85); border: 1px solid #333; border-radius: 15px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
         .grades-wall h3 { margin: 0 0 15px 0; font-size: 13px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
         .grades-list { display: flex; flex-wrap: wrap; gap: 10px; }
         .grade-chip { width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 18px; font-weight: bold; border: 2px solid #555; background: #222; }
-        .grade-chip.g5 { border-color: #fff; color: #fff; } /* 5 - белая */
-        .grade-chip.g4 { border-color: #888; color: #888; } /* 4 - серая */
-        .grade-chip.g3 { border-color: #444; color: #444; border-style: dashed; } /* 3 - темная пунктирная */
-        .grade-chip.g2 { border-color: #f44; color: #f44; } /* 2 - красная (для контраста) */
+        .grade-chip.g5 { border-color: #fff; color: #fff; }
+        .grade-chip.g4 { border-color: #888; color: #888; }
+        .grade-chip.g3 { border-color: #444; color: #444; border-style: dashed; }
+        .grade-chip.g2 { border-color: #f44; color: #f44; }
 
-        /* Профиль */
         .profile-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); z-index: 20; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s; }
         .profile-modal.active { opacity: 1; pointer-events: all; }
         .profile-content { background: #111; border: 1px solid #333; padding: 30px; border-radius: 20px; text-align: center; transform: scale(0.9); transition: 0.3s; width: 80%; max-width: 300px; }
@@ -91,6 +70,8 @@
         .profile-name { font-size: 22px; margin: 0 0 5px 0; }
         .profile-class { color: #888; margin: 0 0 20px 0; }
         .close-btn { background: #fff; color: #000; border: none; padding: 12px 24px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; }
+
+        #error-box { display: none; color: #f44; background: rgba(255,0,0,0.1); border: 1px solid #f44; padding: 15px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; word-wrap: break-word; }
 
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -110,7 +91,9 @@
             </div>
         </header>
 
-        <!-- Строка со временем окончания уроков -->
+        <!-- Если код сломается, ошибка появится здесь -->
+        <div id="error-box"></div>
+
         <div class="school-status" id="school-status">
             <span id="status-text">Загрузка...</span>
             <span id="status-time"></span>
@@ -130,28 +113,22 @@
         </div>
     </div>
 
-    <!-- Экран с домашкой и оценками -->
     <div class="detail-screen" id="detail-screen">
         <button class="back-btn" onclick="closeDetail(event)">← Назад</button>
         <h1 class="detail-title" id="detail-subject">Предмет</h1>
         <p class="detail-teacher" id="detail-teacher">Учитель</p>
         
-        <!-- Блок Домашки -->
         <div class="detail-box">
             <h3>Домашнее задание</h3>
             <p id="detail-homework">Текст домашки...</p>
         </div>
 
-        <!-- Блок Стены Оценок -->
         <div class="grades-wall">
             <h3>Все оценки по предмету</h3>
-            <div class="grades-list" id="detail-grades-list">
-                <!-- Оценки будут добавлены через JS -->
-            </div>
+            <div class="grades-list" id="detail-grades-list"></div>
         </div>
     </div>
 
-    <!-- Профиль -->
     <div class="profile-modal" id="profile-modal" onclick="closeProfile(event)">
         <div class="profile-content" onclick="event.stopPropagation()">
             <div class="avatar-large">
@@ -164,8 +141,16 @@
     </div>
 
     <script>
-        // База данных предметов (добавил массив history для оценок)
-        const schoolData = [
+        // Ловим ошибки
+        window.onerror = function(msg, url, line) {
+            var errorBox = document.getElementById('error-box');
+            if (errorBox) {
+                errorBox.style.display = 'block';
+                errorBox.innerHTML = '<b>Ошибка в коде:</b><br>' + msg;
+            }
+        };
+
+        var schoolData = [
             { subject: "Алгебра", grade: "5", history: [5, 4, 5, 5, 3, 4, 5], homework: "Стр. 45, № 12, 13. Подготовиться к самостоятельной работе.", teacher: "Кадочникова А.В." },
             { subject: "Геометрия", grade: "4", history: [4, 4, 5, 3, 4], homework: "Упражнение 120. Выучить теорему на стр. 50.", teacher: "Кадочникова А.В." },
             { subject: "Русский язык", grade: "5", history: [5, 5, 4, 5, 5, 5], homework: "Параграф 12 читать. Ответить на вопросы в конце параграфа.", teacher: "Устюгова Н.А." },
@@ -183,7 +168,7 @@
             { subject: "РМГ", grade: "5", history: [5, 4, 5], homework: "Повторить пройденный материал.", teacher: "Кадочникова А.В." }
         ];
 
-        const scheduleData = {
+        var scheduleData = {
             "Понедельник": [ { subject: "Литература", teacher: "Кадочникова А.В." }, { subject: "Информатика", teacher: "Храмцова О.А." }, { subject: "Физкультура", teacher: "Солдатова Е.Б." }, { subject: "Геометрия", teacher: "Кадочникова А.В." }, { subject: "История", teacher: "Бударина М.В." }, { subject: "ОБЗР", teacher: "Суханов А.А." } ],
             "Вторник": [ { subject: "Геометрия", teacher: "Кадочникова А.В." }, { subject: "Алгебра", teacher: "Кадочникова А.В." }, { subject: "Русский язык", teacher: "Устюгова Н.А." }, { subject: "География", teacher: "Петрова Е.С." }, { subject: "Биология", teacher: "Хохлова Е.Н." }, { subject: "Физика", teacher: "Ульянов А.В." } ],
             "Среда": [ { subject: "Алгебра", teacher: "Кадочникова А.В." }, { subject: "Химия", teacher: "Постникова Л.В." }, { subject: "Физкультура", teacher: "Солдатова Е.Б." }, { subject: "Английский язык", teacher: "Верховцева М.С." }, { subject: "История", teacher: "Бударина М.В." }, { subject: "Русский язык", teacher: "Устюгова Н.А." } ],
@@ -191,66 +176,66 @@
             "Пятница": [ { subject: "География", teacher: "Петрова Е.С." }, { subject: "Физика", teacher: "Ульянов А.В." }, { subject: "Английский язык", teacher: "Верховцева М.С." }, { subject: "Русский язык", teacher: "Устюгова Н.А." }, { subject: "Химия", teacher: "Постникова Л.В." } ]
         };
 
-        // Вычисление времени окончания уроков
         function calculateEndTime() {
-            const days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
-            const today = days[new Date().getDay()];
-            const statusText = document.getElementById('status-text');
-            const statusTime = document.getElementById('status-time');
+            var days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+            var today = days[new Date().getDay()];
+            var statusText = document.getElementById('status-text');
+            var statusTime = document.getElementById('status-time');
 
             if (scheduleData[today]) {
-                const lessonsCount = scheduleData[today].length;
-                // 1-й урок начинается в 8:30. Урок = 45 мин, перемена = 10 мин.
-                let startMinutes = 8 * 60 + 30;
-                let endMinutes = startMinutes + (lessonsCount * 45) + ((lessonsCount - 1) * 10);
+                var lessonsCount = scheduleData[today].length;
+                var startMinutes = 8 * 60 + 30;
+                var endMinutes = startMinutes + (lessonsCount * 45) + ((lessonsCount - 1) * 10);
                 
-                let hours = Math.floor(endMinutes / 60);
-                let mins = endMinutes % 60;
-                let timeStr = `${hours}:${mins < 10 ? '0' + mins : mins}`;
+                var hours = Math.floor(endMinutes / 60);
+                var mins = endMinutes % 60;
+                var timeStr = hours + ":" + (mins < 10 ? '0' + mins : mins);
 
-                statusText.innerHTML = `Сегодня <strong>${lessonsCount} уроков</strong>`;
-                statusTime.innerHTML = `Конец в <strong>${timeStr}</strong>`;
+                statusText.innerHTML = 'Сегодня <strong>' + lessonsCount + ' уроков</strong>';
+                statusTime.innerHTML = 'Конец в <strong>' + timeStr + '</strong>';
             } else {
-                statusText.innerHTML = `Сегодня выходной!`;
-                statusTime.innerHTML = `Отдыхай 🎉`;
+                statusText.innerHTML = 'Сегодня выходной!';
+                statusTime.innerHTML = 'Отдыхай 🎉';
             }
         }
 
         function switchTab(tabName, btn) {
-            const tabs = document.querySelectorAll('.tab-btn');
-            const contents = document.querySelectorAll('.tab-content');
-            for (let i = 0; i < tabs.length; i++) { tabs[i].classList.remove('active'); }
-            for (let i = 0; i < contents.length; i++) { contents[i].classList.remove('active'); }
+            var tabs = document.querySelectorAll('.tab-btn');
+            var contents = document.querySelectorAll('.tab-content');
+            for (var i = 0; i < tabs.length; i++) { tabs[i].classList.remove('active'); }
+            for (var i = 0; i < contents.length; i++) { contents[i].classList.remove('active'); }
             btn.classList.add('active');
             document.getElementById('tab-' + tabName).classList.add('active');
         }
 
         function renderSubjects() {
-            const container = document.getElementById('subjects-list');
+            var container = document.getElementById('subjects-list');
             container.innerHTML = '';
-            for (let i = 0; i < schoolData.length; i++) {
-                const item = schoolData[i];
-                const card = document.createElement('div');
+            for (var i = 0; i < schoolData.length; i++) {
+                var item = schoolData[i];
+                var card = document.createElement('div');
                 card.className = 'card';
                 card.style.animationDelay = (i * 0.05) + 's'; 
                 card.innerHTML = '<h2>' + item.subject + '</h2><div class="grade">' + item.grade + '</div>';
+                
                 card.onclick = (function(data) {
                     return function(e) { e.preventDefault(); openDetail(data); };
                 })(item);
+                
                 container.appendChild(card);
             }
         }
 
         function renderSchedule() {
-            const container = document.getElementById('schedule-list');
+            var container = document.getElementById('schedule-list');
             container.innerHTML = '';
-            for (let day in scheduleData) {
+            for (var day in scheduleData) {
                 if (scheduleData.hasOwnProperty(day)) {
-                    const lessons = scheduleData[day];
-                    const dayBlock = document.createElement('div');
+                    var lessons = scheduleData[day];
+                    var dayBlock = document.createElement('div');
                     dayBlock.className = 'day-block';
-                    let lessonsHTML = '';
-                    for (let i = 0; i < lessons.length; i++) {
+                    var lessonsHTML = '';
+                    for (var i = 0; i < lessons.length; i++) {
                         lessonsHTML += '<div class="lesson-item"><div class="lesson-num">' + (i + 1) + '</div><div class="lesson-info"><div class="lesson-subject">' + lessons[i].subject + '</div><div class="lesson-teacher">' + lessons[i].teacher + '</div></div></div>';
                     }
                     dayBlock.innerHTML = '<div class="day-title">' + day + '</div>' + lessonsHTML;
@@ -259,30 +244,26 @@
             }
         }
 
-        // Обновленная функция открытия предмета (добавляем стену оценок)
         function openDetail(item) {
             document.getElementById('detail-subject').innerText = item.subject;
             document.getElementById('detail-teacher').innerText = 'Учитель: ' + item.teacher;
             document.getElementById('detail-homework').innerText = item.homework;
             
-            // Отрисовка стены оценок
-            const gradesList = document.getElementById('detail-grades-list');
+            var gradesList = document.getElementById('detail-grades-list');
             gradesList.innerHTML = '';
             
             if (item.history && item.history.length > 0) {
-                // Переворачиваем массив, чтобы новые оценки были первыми
-                const reversedHistory = [...item.history].reverse(); 
-                reversedHistory.forEach(g => {
-                    const chip = document.createElement('div');
-                    // Добавляем класс цвета в зависимости от оценки
-                    chip.className = `grade-chip g${g}`; 
+                var reversedHistory = item.history.slice().reverse();
+                for (var i = 0; i < reversedHistory.length; i++) {
+                    var g = reversedHistory[i];
+                    var chip = document.createElement('div');
+                    chip.className = 'grade-chip g' + g; 
                     chip.innerText = g;
                     gradesList.appendChild(chip);
-                });
+                }
             } else {
                 gradesList.innerHTML = '<span style="color:#666;">Пока нет оценок</span>';
             }
-
             document.getElementById('detail-screen').classList.add('active');
         }
 
@@ -298,4 +279,21 @@
 
         function closeProfile(e) {
             if(e) e.preventDefault();
-            document.getElementById('profile-modal').c
+            document.getElementById('profile-modal').classList.remove('active');
+        }
+
+        function initWave() {
+            var canvas = document.getElementById('waveCanvas');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+            var width = canvas.width = 60;
+            var height = canvas.height = 40;
+            var offset = 0;
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                ctx.beginPath();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                for (var x = 

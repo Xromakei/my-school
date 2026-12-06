@@ -283,34 +283,40 @@
             var msgs = document.getElementById('ai-messages');
             var loadingMsg = msgs.lastChild;
 
-            try {
-    // Используем самую актуальную стабильную модель
-    var response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${GEMINI_API_KEY}`, {
+try {
+    // Бесплатный API без ключа, совместимый с OpenAI
+    var response = await fetch('https://api.llmfreeapis.com/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json'
+            // Заголовок Authorization не нужен
+        },
         body: JSON.stringify({
-            contents: [{ parts: [{ text: context }] }]
+            model: 'free-ai', // Бесплатная модель
+            messages: [
+                { role: 'system', content: 'Ты — полезный ИИ-помощник в школьном дневнике. Отвечай кратко и по делу.' },
+                { role: 'user', content: text }
+            ]
         })
     });
 
     var data = await response.json();
-    
-    // Если HTTP-статус не 200 — выводим текст ошибки от Google
+
+    // Проверка на ошибки от сервера
     if (!response.ok) {
         loadingMsg.innerText = "Ошибка API (" + response.status + "): " + (data.error ? data.error.message : "Неизвестная ошибка");
         return;
     }
 
-    // Извлекаем ответ модели
-    if (data.candidates && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text) {
-        loadingMsg.innerText = data.candidates[0].content.parts[0].text;
+    if (data.choices && data.choices[0].message.content) {
+        loadingMsg.innerText = data.choices[0].message.content;
     } else {
-        loadingMsg.innerText = "Пустой ответ. Причина: " + JSON.stringify(data);
+        loadingMsg.innerText = "Пустой ответ. Попробуй переформулировать вопрос.";
     }
 
 } catch (error) {
     loadingMsg.innerText = "Сетевая ошибка: " + error.message;
-            }
+}
         }
 
         // === ОСТАЛЬНОЙ КОД ПРИЛОЖЕНИЯ ===

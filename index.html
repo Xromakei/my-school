@@ -46,9 +46,7 @@
         .lesson-num { color: var(--text-muted); font-weight: bold; width: 15px; }
         .lesson-info { flex: 1; }
         .lesson-subject { font-weight: 500; margin-bottom: 2px; }
-        .lesson-teacher { color: var(--text-muted); font-size: 11px; }
-        
-        .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-left: 1px solid var(--glass-border); z-index: 200; padding: 20px; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; color: var(--text); }
+        .lesson-teacher { color: var(--text-muted); font-size: 11px; }        .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-left: 1px solid var(--glass-border); z-index: 200; padding: 20px; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; color: var(--text); }
         .slide-screen.active { transform: translateX(0); }
         .back-btn { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text); border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; backdrop-filter: blur(5px); }
         .detail-title { font-size: 32px; margin: 0 0 5px 0; }
@@ -86,11 +84,9 @@
         .ai-input-area { padding: 15px; background: var(--card-bg); border-top: 1px solid var(--card-border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .ai-input { flex: 1; background: var(--glass-inner-bg); border: 1px solid var(--card-border); color: var(--text); padding: 12px; border-radius: 20px; outline: none; font-size: 15px; min-width: 150px; }
         
-        /* Кнопка прикрепления фото */
         .ai-attach { background: var(--glass-inner-bg); border: 1px solid var(--card-border); color: var(--text); width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 20px; }
         .ai-send { background: #d81b60; color: white; border: none; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 20px; }
         
-        /* Превью выбранного фото */
         #ai-image-preview-container { display: none; width: 100%; padding: 0 15px 10px 15px; background: var(--card-bg); }
         #ai-image-preview { max-height: 80px; border-radius: 10px; border: 1px solid var(--card-border); }
         
@@ -126,13 +122,11 @@
             <div class="ai-msg bot">Привет! Я твой ИИ-помощник. Я знаю твое расписание и домашки. Спрашивай или прикрепи фото задания (📎)!</div>
         </div>
         
-        <!-- Контейнер для превью фото -->
         <div id="ai-image-preview-container">
             <img id="ai-image-preview" src="">
         </div>
 
         <div class="ai-input-area">
-            <!-- Скрытый инпут и кнопка для него -->
             <input type="file" id="ai-image-input" accept="image/*" style="display: none;" onchange="handleImageSelect(event)">
             <button class="ai-attach" onclick="document.getElementById('ai-image-input').click()">📎</button>
             
@@ -174,117 +168,101 @@
         <input type="file" id="avatar-input" accept="image/*" style="display: none;" onchange="handleAvatar(event)">
         <input type="text" id="nickname-input" class="input-field" placeholder="Введи свой ник" onchange="saveNickname()">
         <div class="detail-box"><h3>Общее время в приложении</h3><p id="session-timer">00:00:00</p></div>
-    </div>    <script>
-        window.onerror = function(msg) { alert("Ошибка в коде: " + msg); };
+    </div><script>
+    window.onerror = function(msg) { alert("Ошибка в коде: " + msg); };
 
-        // --- ИСПРАВЛЕННОЕ РАСПИСАНИЕ ---
-        var schoolData = [
-            { subject: "Алгебра", grade: "5", history: [5, 4, 5, 5, 3, 4, 5], homework: "Стр. 45, № 12, 13.", teacher: "Кадочникова А.В." },
-            { subject: "Геометрия", grade: "4", history: [4, 4, 5, 3, 4], homework: "Упражнение 120.", teacher: "Кадочникова А.В." },
-            { subject: "Русский язык", grade: "5", history: [5, 5, 4, 5, 5, 5], homework: "Параграф 12.", teacher: "Устюгова Н.А." },
-            { subject: "Литература", grade: "5", history: [5, 4, 5, 4], homework: "Написать сочинение.", teacher: "Устюгова Н.А." },
-            { subject: "Английский язык", grade: "4", history: [4, 3, 4, 4, 5, 4], homework: "Unit 3.", teacher: "Верховцева М.С." },
-            { subject: "Физика", grade: "5", history: [5, 5, 4], homework: "Параграф 15.", teacher: "Ульянов А.В." },
-            { subject: "Химия", grade: "4", history: [4, 4, 3, 5, 4], homework: "Таблица Менделеева.", teacher: "Постникова Л.В." },
-            { subject: "Биология", grade: "5", history: [5, 5, 5, 4, 5], homework: "Строение клетки.", teacher: "Хохлова Е.Н." },
-            { subject: "История", grade: "4", history: [4, 3, 4, 5], homework: "Контурная карта.", teacher: "Бударина М.В." },
-            { subject: "География", grade: "5", history: [5, 4, 5, 5], homework: "Климат материков.", teacher: "Петрова Е.С." },
-            { subject: "Информатика", grade: "5", history: [5, 5, 5, 5], homework: "Программа.", teacher: "Храмцова О.А." },
-            { subject: "ОБЗР", grade: "4", history: [4, 5, 4], homework: "Правила безопасности.", teacher: "Суханов А.А." },
-            { subject: "Физкультура", grade: "5", history: [5, 4, 5, 5, 5], homework: "Гимнастика.", teacher: "Солдатова Е.Б." },
-            { subject: "Музыка", grade: "4", history: [4, 5, 4], homework: "Симфония №5.", teacher: "Шаршапина А.А." },
-            { subject: "РМГ", grade: "5", history: [5, 4, 5], homework: "Повторение.", teacher: "Кадочникова А.В." }
-        ];
+    var schoolData = [
+        { subject: "Алгебра", grade: "5", history: [5, 4, 5, 5, 3, 4, 5], homework: "Стр. 45, № 12, 13.", teacher: "Кадочникова А.В." },
+        { subject: "Геометрия", grade: "4", history: [4, 4, 5, 3, 4], homework: "Упражнение 120.", teacher: "Кадочникова А.В." },
+        { subject: "Русский язык", grade: "5", history: [5, 5, 4, 5, 5, 5], homework: "Параграф 12.", teacher: "Устюгова Н.А." },
+        { subject: "Литература", grade: "5", history: [5, 4, 5, 4], homework: "Написать сочинение.", teacher: "Устюгова Н.А." },
+        { subject: "Английский язык", grade: "4", history: [4, 3, 4, 4, 5, 4], homework: "Unit 3.", teacher: "Верховцева М.С." },
+        { subject: "Физика", grade: "5", history: [5, 5, 4], homework: "Параграф 15.", teacher: "Ульянов А.В." },
+        { subject: "Химия", grade: "4", history: [4, 4, 3, 5, 4], homework: "Таблица Менделеева.", teacher: "Постникова Л.В." },
+        { subject: "Биология", grade: "5", history: [5, 5, 5, 4, 5], homework: "Строение клетки.", teacher: "Хохлова Е.Н." },
+        { subject: "История", grade: "4", history: [4, 3, 4, 5], homework: "Контурная карта.", teacher: "Бударина М.В." },
+        { subject: "География", grade: "5", history: [5, 4, 5, 5], homework: "Климат материков.", teacher: "Петрова Е.С." },
+        { subject: "Информатика", grade: "5", history: [5, 5, 5, 5], homework: "Программа.", teacher: "Храмцова О.А." },
+        { subject: "ОБЗР", grade: "4", history: [4, 5, 4], homework: "Правила безопасности.", teacher: "Суханов А.А." },
+        { subject: "Физкультура", grade: "5", history: [5, 4, 5, 5, 5], homework: "Гимнастика.", teacher: "Солдатова Е.Б." },
+        { subject: "Музыка", grade: "4", history: [4, 5, 4], homework: "Симфония №5.", teacher: "Шаршапина А.А." },
+        { subject: "РМГ", grade: "5", history: [5, 4, 5], homework: "Повторение.", teacher: "Кадочникова А.В." }
+    ];
 
-        var scheduleData = {
-            "Понедельник": [ { subject: "Разговоры о важном", teacher: "Классный руководитель" }, { subject: "Информатика", teacher: "Храмцова О.А." }, { subject: "Физкультура", teacher: "Солдатова Е.Б." }, { subject: "Геометрия", teacher: "Кадочникова А.В." }, { subject: "История", teacher: "Бударина М.В." }, { subject: "ОБЗР", teacher: "Суханов А.А." } ],
-            "Вторник": [ { subject: "Геометрия", teacher: "Кадочникова А.В." }, { subject: "Алгебра", teacher: "Кадочникова А.В." }, { subject: "Русский язык", teacher: "Устюгова Н.А." }, { subject: "География", teacher: "Петрова Е.С." }, { subject: "Биология", teacher: "Хохлова Е.Н." }, { subject: "Физика", teacher: "Ульянов А.В." } ],
-            "Среда": [ { subject: "Алгебра", teacher: "Кадочникова А.В." }, { subject: "Химия", teacher: "Постникова Л.В." }, { subject: "Физкультура", teacher: "Солдатова Е.Б." }, { subject: "Английский язык", teacher: "Верховцева М.С." }, { subject: "История", teacher: "Бударина М.В." }, { subject: "Русский язык", teacher: "Устюгова Н.А." } ],
-            "Четверг": [ { subject: "История", teacher: "Бударина М.В." }, { subject: "Биология", teacher: "Хохлова Е.Н." }, { subject: "Алгебра", teacher: "Кадочникова А.В." }, { subject: "РМГ", teacher: "Кадочникова А.В." }, { subject: "Музыка", teacher: "Шаршапина А.А." }, { subject: "Литература", teacher: "Устюгова Н.А." } ],
-            "Пятница": [ { subject: "География", teacher: "Петрова Е.С." }, { subject: "Физика", teacher: "Ульянов А.В." }, { subject: "Английский язык", teacher: "Верховцева М.С." }, { subject: "Русский язык", teacher: "Устюгова Н.А." }, { subject: "Химия", teacher: "Постникова Л.В." } ]
+    var scheduleData = {
+        "Понедельник": [ { subject: "Разговоры о важном", teacher: "Классный руководитель" }, { subject: "Информатика", teacher: "Храмцова О.А." }, { subject: "Физкультура", teacher: "Солдатова Е.Б." }, { subject: "Геометрия", teacher: "Кадочникова А.В." }, { subject: "История", teacher: "Бударина М.В." }, { subject: "ОБЗР", teacher: "Суханов А.А." } ],
+        "Вторник": [ { subject: "Геометрия", teacher: "Кадочникова А.В." }, { subject: "Алгебра", teacher: "Кадочникова А.В." }, { subject: "Русский язык", teacher: "Устюгова Н.А." }, { subject: "География", teacher: "Петрова Е.С." }, { subject: "Биология", teacher: "Хохлова Е.Н." }, { subject: "Физика", teacher: "Ульянов А.В." } ],
+        "Среда": [ { subject: "Алгебра", teacher: "Кадочникова А.В." }, { subject: "Химия", teacher: "Постникова Л.В." }, { subject: "Физкультура", teacher: "Солдатова Е.Б." }, { subject: "Английский язык", teacher: "Верховцева М.С." }, { subject: "История", teacher: "Бударина М.В." }, { subject: "Русский язык", teacher: "Устюгова Н.А." } ],
+        "Четверг": [ { subject: "История", teacher: "Бударина М.В." }, { subject: "Биология", teacher: "Хохлова Е.Н." }, { subject: "Алгебра", teacher: "Кадочникова А.В." }, { subject: "РМГ", teacher: "Кадочникова А.В." }, { subject: "Музыка", teacher: "Шаршапина А.А." }, { subject: "Литература", teacher: "Устюгова Н.А." } ],
+        "Пятница": [ { subject: "География", teacher: "Петрова Е.С." }, { subject: "Физика", teacher: "Ульянов А.В." }, { subject: "Английский язык", teacher: "Верховцева М.С." }, { subject: "Русский язык", teacher: "Устюгова Н.А." }, { subject: "Химия", teacher: "Постникова Л.В." } ]
+    };
+
+    var bells = [ { start: "08:00", end: "08:40" }, { start: "08:45", end: "09:25" }, { start: "09:45", end: "10:25" }, { start: "10:45", end: "11:25" }, { start: "11:45", end: "12:25" }, { start: "12:30", end: "13:10" } ];
+    function timeToMins(timeStr) { var parts = timeStr.split(':'); return parseInt(parts[0]) * 60 + parseInt(parts[1]); }
+
+    var currentBase64Image = null; 
+
+    function openAIChat() { document.getElementById('ai-chat').classList.add('active'); }
+    function closeAIChat() { document.getElementById('ai-chat').classList.remove('active'); }
+    function handleAIKeyPress(e) { if (e.key === 'Enter') sendAIMessage(); }
+    function appendMessage(text, sender) { var msgs = document.getElementById('ai-messages'); var div = document.createElement('div'); div.className = 'ai-msg ' + sender; div.innerText = text; msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight; }
+
+    function handleImageSelect(event) {
+        var file = event.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            currentBase64Image = e.target.result;
+            document.getElementById('ai-image-preview').src = currentBase64Image;
+            document.getElementById('ai-image-preview-container').style.display = 'block';
         };
+        reader.readAsDataURL(file);
+    }
 
-        var bells = [ { start: "08:00", end: "08:40" }, { start: "08:45", end: "09:25" }, { start: "09:45", end: "10:25" }, { start: "10:45", end: "11:25" }, { start: "11:45", end: "12:25" }, { start: "12:30", end: "13:10" } ];
-        function timeToMins(timeStr) { var parts = timeStr.split(':'); return parseInt(parts[0]) * 60 + parseInt(parts[1]); }
+    async function sendAIMessage() {
+        var input = document.getElementById('ai-input'); var text = input.value.trim(); 
+        if (!text && !currentBase64Image) return;
 
-        // === ЛОГИКА ИИ И ФОТО ===
-        var currentBase64Image = null; // Переменная для хранения фото
+        if (text) appendMessage(text, 'user');
+        else appendMessage("[Фото задания]", 'user'); 
+        
+        input.value = '';
+        appendMessage("Смотрю и думаю...", 'bot'); 
+        var msgs = document.getElementById('ai-messages'); 
+        var loadingMsg = msgs.lastChild;
 
-        function openAIChat() { document.getElementById('ai-chat').classList.add('active'); }
-        function closeAIChat() { document.getElementById('ai-chat').classList.remove('active'); }
-        function handleAIKeyPress(e) { if (e.key === 'Enter') sendAIMessage(); }
-        function appendMessage(text, sender) { var msgs = document.getElementById('ai-messages'); var div = document.createElement('div'); div.className = 'ai-msg ' + sender; div.innerText = text; msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight; }
+        var now = new Date();
+        var today = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'][now.getDay()];
+        var timeStr = now.getHours() + ":" + (now.getMinutes() < 10 ? '0' + now.getMinutes() : now.getMinutes());
 
-        // Обработка выбора фото
-        function handleImageSelect(event) {
-            var file = event.target.files[0];
-            if (!file) return;
-            var reader = new FileReader();
-            reader.onload = function(e) {
-                currentBase64Image = e.target.result;
-                document.getElementById('ai-image-preview').src = currentBase64Image;
-                document.getElementById('ai-image-preview-container').style.display = 'block';
-            };
-            reader.readAsDataURL(file);
-        }
+        var context = "Ты — умный ИИ-помощник в школьном дневнике. Отвечай кратко и по делу. Если ученик прислал фото задания, реши его и дай подробный ответ.\n";
+        context += "Сейчас " + today + ", время " + timeStr + ".\n";
+        context += "Расписание звонков: 1) 8:00-8:40, 2) 8:45-9:25, 3) 9:45-10:25, 4) 10:45-11:25, 5) 11:45-12:25, 6) 12:30-13:10.\n";
+        context += "ПОЛНОЕ РАСПИСАНИЕ НА НЕДЕЛЮ:\n";
+        for (var day in scheduleData) { if (scheduleData.hasOwnProperty(day)) { context += day + ": " + scheduleData[day].map((s, i) => (i+1) + ". " + s.subject).join(", ") + "\n"; } }
+        context += "\nДомашние задания: " + schoolData.map(s => s.subject + ": " + s.homework).join(" | ") + ".\n";
+        context += "ВАЖНОЕ ПРАВИЛО: Если спрашивают про уроки, бери данные строго из расписания. Не выдумывай.\n";
+        context += "Вопрос ученика: " + (text || "Помоги с заданием на фото.");
 
-        async function sendAIMessage() {
-            var input = document.getElementById('ai-input'); var text = input.value.trim(); 
-            if (!text && !currentBase64Image) return;
-
-            // Выводим сообщение пользователя
-            if (text) appendMessage(text, 'user');
-            else appendMessage("[Фото задания]", 'user'); 
-            
-            input.value = '';
-            appendMessage("Смотрю и думаю...", 'bot'); 
-            var msgs = document.getElementById('ai-messages'); 
-            var loadingMsg = msgs.lastChild;
-
-            var now = new Date();
-            var today = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'][now.getDay()];
-            var timeStr = now.getHours() + ":" + (now.getMinutes() < 10 ? '0' + now.getMinutes() : now.getMinutes());
-
-            var context = "Ты — умный ИИ-помощник в школьном дневнике. Отвечай кратко и по делу. Если ученик прислал фото задания, реши его и дай подробный ответ.\n";
-            context += "Сейчас " + today + ", время " + timeStr + ".\n";
-            context += "Расписание звонков: 1) 8:00-8:40, 2) 8:45-9:25, 3) 9:45-10:25, 4) 10:45-11:25, 5) 11:45-12:25, 6) 12:30-13:10.\n";
-            context += "ПОЛНОЕ РАСПИСАНИЕ НА НЕДЕЛЮ:\n";
-            for (var day in scheduleData) { if (scheduleData.hasOwnProperty(day)) { context += day + ": " + scheduleData[day].map((s, i) => (i+1) + ". " + s.subject).join(", ") + "\n"; } }
-            context += "\nДомашние задания: " + schoolData.map(s => s.subject + ": " + s.homework).join(" | ") + ".\n";
-            context += "ВАЖНОЕ ПРАВИЛО: Если спрашивают про уроки, бери данные строго из расписания. Не выдумывай.\n";
-            context += "Вопрос ученика: " + (text || "Помоги с заданием на фото.");
-
-            try {
-                // Формируем запрос для Puter.js (с картинкой или без)
-                var messages = [];
-                
-                if (currentBase64Image) {
-                    messages = [
-                        { role: "user", content: [
-                            { type: "text", text: context },
-                            { type: "image_url", image_url: { url: currentBase64Image } }
-                        ]}
-                    ];
-                } else {
-                    messages = [{ role: "user", content: context }];
-                }
-
-                // Отправляем в ИИ (используем gpt-4o, так как он умеет читать картинки)
-                const response = await puter.ai.chat(messages, { model: 'gpt-4o' });
-                loadingMsg.innerText = response;
-
-                // Очищаем фото после отправки
-                currentBase64Image = null;
-                document.getElementById('ai-image-preview').src = '';
-                document.getElementById('ai-image-preview-container').style.display = 'none';
-
-            } catch (error) {
-                loadingMsg.innerText = "Ошибка ИИ: " + error.message + ". Попробуй еще раз.";
+        try {
+            var messages = [];
+            if (currentBase64Image) {
+                messages = [{ role: "user", content: [{ type: "text", text: context }, { type: "image_url", image_url: { url: currentBase64Image } }] }];
+            } else {
+                messages = [{ role: "user", content: context }];
             }
-        }
 
-        // === ОСТАЛЬНОЙ ФУНКЦИОНАЛ ===
-        function openThemeModal() { document.getElementById('theme-modal').classList.add('active'); }
+            const response = await puter.ai.chat(messages, { model: 'gpt-4o' });
+            loadingMsg.innerText = response;
+
+            currentBase64Image = null;
+            document.getElementById('ai-image-preview').src = '';
+            document.getElementById('ai-image-preview-container').style.display = 'none';
+
+        } catch (error) {
+            loadingMsg.innerText = "Ошибка ИИ: " + error.message + ". Попробуй еще раз.";
+        }
+    }        function openThemeModal() { document.getElementById('theme-modal').classList.add('active'); }
         function closeThemeModal() { document.getElementById('theme-modal').classList.remove('active'); }
         function applySystemTheme() { var currentTheme = localStorage.getItem('appTheme') || 'dark'; if (currentTheme === 'auto') { var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches; document.body.setAttribute('data-theme', prefersDark ? 'dark' : 'light'); } else { document.body.setAttribute('data-theme', currentTheme); } }
         function setTheme(theme) { localStorage.setItem('appTheme', theme); applySystemTheme(); closeThemeModal(); }
@@ -341,4 +319,24 @@
 
         var particleArray = []; var canvas, ctx;
         function initCanvas() { canvas = document.getElementById('snow'); ctx = canvas.getContext('2d'); canvas.width = window.innerWidth; canvas.height = window.innerHeight; particleArray = []; for (var i = 0; i < 70; i++) { particleArray.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 3 + 1, d: Math.random() * 2 + 1, sway: Math.random() * 2 + 1, rot: Math.random() * 360, rotSpeed: Math.random() * 2 - 1 }); } }
-        function drawParticles() { ctx.clearRect(0, 0, canvas.width, canvas.height); var isSakura = document.body.getAttribute('data-theme') === 'sakura'; var particleColor = getComputedStyle(document.body).getPropertyValue('--particle').trim(); for (var i = 0; i < particleArray.length; i++) { var p = particleArray[i]; ctx.fillStyle = particleColor; ctx.beginPath(); if (isSakura) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180); ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); p.rot += p.rotSpee
+        function drawParticles() { ctx.clearRect(0, 0, canvas.width, canvas.height); var isSakura = document.body.getAttribute('data-theme') === 'sakura'; var particleColor = getComputedStyle(document.body).getPropertyValue('--particle').trim(); for (var i = 0; i < particleArray.length; i++) { var p = particleArray[i]; ctx.fillStyle = particleColor; ctx.beginPath(); if (isSakura) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180); ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); p.rot += p.rotSpeed; } else { ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); } p.y += p.d; p.x += Math.sin(p.y / 50) * p.sway * 0.5; if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; } } requestAnimationFrame(drawParticles); }
+
+        window.onload = function() {
+            try {
+                applySystemTheme(); updateSchoolStatus(); setInterval(updateSchoolStatus, 30000);
+                renderSubjects(); renderAllGrades(); renderSchedule(); applyProfileSettings(); updateTimerDisplay(); switchTab(0);
+                initCanvas(); drawParticles();
+                var c = document.getElementById('waveCanvas');
+                if(c) {
+                    var wctx = c.getContext('2d'); c.width = 60; c.height = 40; var offset = 0;
+                    function drawWave() { wctx.clearRect(0,0,60,40); wctx.beginPath(); wctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--text').trim(); wctx.lineWidth = 2; for (var x = 0; x <= 60; x++) { var y = 20 + Math.sin((x/60)*Math.PI*2 + offset) * 8; if (x===0) wctx.moveTo(x,y); else wctx.lineTo(x,y); } wctx.stroke(); offset += 0.1; requestAnimationFrame(drawWave); }
+                    drawWave();
+                }
+            } catch (e) {
+                alert("Ошибка при загрузке: " + e.message);
+            }
+        };
+        window.addEventListener('resize', initCanvas);
+    </script>
+</body>
+</html>

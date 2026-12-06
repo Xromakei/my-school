@@ -4,7 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Моя Школа</title>
+    
+    <!-- Подключаем наш новый скрипт -->
+    <script src="script.js" defer></script>
     <link rel="manifest" href="manifest.json">
+    
     <style>
         body {
             margin: 0;
@@ -42,18 +46,9 @@
 <body>
 
     <h1>Мой Дневник</h1>
-
-    <div class="card">
-        <h2>Математика</h2>
-        <p>Домашнее задание: стр. 45, № 12</p>
-        <div class="grade">5</div>
-    </div>
-
-    <div class="card">
-        <h2>Русский язык</h2>
-        <p>Домашнее задание: упражнение 120</p>
-        <div class="grade">4</div>
-    </div>
+    
+    <!-- Сюда скрипт будет складывать карточки -->
+    <div id="app"></div>
 
 </body>
 </html>

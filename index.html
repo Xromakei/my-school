@@ -8,31 +8,38 @@
     <style>
         body { margin: 0; font-family: sans-serif; background-color: #000; color: #fff; overflow-x: hidden; }
         #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-        .app-container { position: relative; z-index: 1; padding: 20px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; }
+        .app-container { position: relative; z-index: 1; padding: 15px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; }
         header { display: flex; justify-content: space-between; margin-bottom: 15px; }
         .wave-container { width: 60px; height: 40px; }
         .profile-btn { width: 45px; height: 45px; border-radius: 50%; background: #222; border: 2px solid #555; display: flex; justify-content: center; align-items: center; cursor: pointer; }
         .profile-btn svg { width: 24px; height: 24px; fill: #fff; }
-        .school-status { background: #111; border: 1px solid #222; border-radius: 12px; padding: 10px 15px; margin-bottom: 20px; font-size: 13px; display: flex; justify-content: space-between; color: #aaa;}
+        
+        .school-status { background: #111; border: 1px solid #222; border-radius: 12px; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: #aaa;}
         .school-status strong { color: #fff; }
-        .tabs-nav { display: flex; background: #111; border: 1px solid #333; border-radius: 16px; padding: 5px; margin-bottom: 20px; }
-        .tab-btn { flex: 1; background: none; border: none; color: #888; font-size: 15px; font-weight: bold; padding: 12px 0; border-radius: 12px; cursor: pointer; transition: 0.3s; }
+        
+        .tabs-nav { display: flex; background: #111; border: 1px solid #333; border-radius: 16px; padding: 5px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; background: none; border: none; color: #888; font-size: 13px; font-weight: bold; padding: 10px 0; border-radius: 12px; cursor: pointer; transition: 0.3s; }
         .tab-btn.active { background: #fff; color: #000; }
+        
         .tab-content { display: none; animation: fadeIn 0.4s ease; }
         .tab-content.active { display: block; }
-        .card { background: #111; border: 1px solid #333; border-radius: 18px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
-        .card:active { transform: scale(0.97); background: #222; }
-        .card h2 { font-size: 17px; margin: 0; }
-        .card .grade { font-size: 22px; font-weight: bold; width: 42px; height: 42px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid #fff; }
-        .schedule-grid { display: flex; flex-direction: column; gap: 15px; }
+        
+        /* УМЕНЬШЕННЫЕ КАРТОЧКИ */
+        .card { background: #111; border: 1px solid #333; border-radius: 14px; padding: 10px 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
+        .card:active { transform: scale(0.98); background: #222; }
+        .card h2 { font-size: 15px; margin: 0; font-weight: 500; }
+        .card .grade { font-size: 18px; font-weight: bold; width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid #fff; }
+        
+        .schedule-grid { display: flex; flex-direction: column; gap: 12px; }
         .day-block { background: #111; border: 1px solid #333; border-radius: 16px; padding: 15px; }
-        .day-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; border-bottom: 1px solid #333; padding-bottom: 8px; }
-        .lesson-item { display: flex; gap: 12px; padding: 8px 0; font-size: 14px; border-bottom: 1px solid #222; }
+        .day-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 8px; }
+        .lesson-item { display: flex; gap: 10px; padding: 6px 0; font-size: 13px; border-bottom: 1px solid #222; }
         .lesson-item:last-child { border-bottom: none; }
-        .lesson-num { color: #666; font-weight: bold; width: 20px; }
+        .lesson-num { color: #666; font-weight: bold; width: 15px; }
         .lesson-info { flex: 1; }
-        .lesson-subject { font-weight: bold; margin-bottom: 2px; }
-        .lesson-teacher { color: #888; font-size: 12px; }
+        .lesson-subject { font-weight: 500; margin-bottom: 2px; }
+        .lesson-teacher { color: #888; font-size: 11px; }
+
         .detail-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); z-index: 10; padding: 20px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; }
         .detail-screen.active { transform: translateY(0); }
         .back-btn { background: #222; border: 1px solid #444; color: #fff; border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; }
@@ -41,24 +48,28 @@
         .detail-box { background: #111; border: 1px solid #333; border-radius: 15px; padding: 20px; margin-bottom: 20px; }
         .detail-box h3 { margin: 0 0 10px 0; font-size: 13px; color: #888; }
         .detail-box p { margin: 0; font-size: 15px; line-height: 1.5; }
+        
         .grades-wall { background: #111; border: 1px solid #333; border-radius: 15px; padding: 20px; }
         .grades-wall h3 { margin: 0 0 15px 0; font-size: 13px; color: #888; }
-        .grades-list { display: flex; flex-wrap: wrap; gap: 10px; }
-        .grade-chip { width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 18px; font-weight: bold; border: 2px solid #555; background: #222; }
+        .grades-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .grade-chip { width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; font-weight: bold; border: 2px solid #555; background: #222; }
         .grade-chip.g5 { border-color: #fff; color: #fff; }
         .grade-chip.g4 { border-color: #888; color: #888; }
         .grade-chip.g3 { border-color: #444; color: #444; border-style: dashed; }
         .grade-chip.g2 { border-color: #f44; color: #f44; }
+
         .profile-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 20; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s; }
         .profile-modal.active { opacity: 1; pointer-events: all; }
         .profile-content { background: #111; border: 1px solid #333; padding: 30px; border-radius: 20px; text-align: center; transform: scale(0.9); transition: 0.3s; }
         .avatar-large { width: 90px; height: 90px; border-radius: 50%; background: #222; border: 2px solid #555; margin: 0 auto 15px auto; display: flex; justify-content: center; align-items: center; }
         .avatar-large svg { width: 45px; height: 45px; fill: #888; }
         .close-btn { background: #fff; color: #000; border: none; padding: 12px 24px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; }
+        
         #error-box { display: none; color: #f44; background: #300; padding: 15px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
-</head><body>
+</head>
+<body>
     <canvas id="snow"></canvas>
     <div class="app-container">
         <header>
@@ -77,14 +88,17 @@
         
         <div class="tabs-nav">
             <button class="tab-btn active" onclick="switchTab('homework', this)">Домашка</button>
+            <button class="tab-btn" onclick="switchTab('grades', this)">Оценки</button>
             <button class="tab-btn" onclick="switchTab('schedule', this)">Расписание</button>
         </div>
         
         <div id="tab-homework" class="tab-content active"><div id="subjects-list"></div></div>
+        
+        <!-- НОВАЯ ВКЛАДКА С ОЦЕНКАМИ -->
+        <div id="tab-grades" class="tab-content"><div class="schedule-grid" id="all-grades-list"></div></div>
+        
         <div id="tab-schedule" class="tab-content"><div class="schedule-grid" id="schedule-list"></div></div>
-    </div>
-
-    <div class="detail-screen" id="detail-screen">
+    </div>    <div class="detail-screen" id="detail-screen">
         <button class="back-btn" onclick="closeDetail(event)">← Назад</button>
         <h1 class="detail-title" id="detail-subject">Предмет</h1>
         <p class="detail-teacher" id="detail-teacher">Учитель</p>
@@ -179,6 +193,27 @@
             }
         }
 
+        // ФУНКЦИЯ ОТРИСОВКИ ВСЕХ ОЦЕНОК
+        function renderAllGrades() {
+            var container = document.getElementById('all-grades-list');
+            container.innerHTML = '';
+            for (var i = 0; i < schoolData.length; i++) {
+                var item = schoolData[i];
+                if (item.history && item.history.length > 0) {
+                    var block = document.createElement('div');
+                    block.className = 'day-block';
+                    var html = '<div class="day-title">' + item.subject + '</div>';
+                    html += '<div class="grades-list">';
+                    for (var j = item.history.length - 1; j >= 0; j--) {
+                        html += '<div class="grade-chip g' + item.history[j] + '">' + item.history[j] + '</div>';
+                    }
+                    html += '</div>';
+                    block.innerHTML = html;
+                    container.appendChild(block);
+                }
+            }
+        }
+
         function renderSchedule() {
             var container = document.getElementById('schedule-list');
             container.innerHTML = '';
@@ -255,6 +290,7 @@
         window.onload = function() {
             calculateEndTime();
             renderSubjects();
+            renderAllGrades(); // Запускаем новую вкладку
             renderSchedule();
             
             var c = document.getElementById('waveCanvas');

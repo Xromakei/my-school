@@ -1,7 +1,7 @@
 {
   "name": "Моя Школа Custom",
   "short_name": "Школа",
-  "start_url": "index.html",
+  "start_url": "index.html?v=1006",
   "display": "standalone",
   "background_color": "#121212",
   "theme_color": "#121212",

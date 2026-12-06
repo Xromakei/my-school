@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
     <title>Дневник</title>
     <link rel="manifest" href="manifest.json">
     <style>
@@ -21,7 +19,6 @@
             --nav-bg: rgba(20, 20, 20, 0.95);
             --particle: #ffffff;
         }
-
         [data-theme="light"] {
             --bg: #f2f2f2;
             --text: #111111;
@@ -33,34 +30,57 @@
             --nav-bg: rgba(255, 255, 255, 0.95);
             --particle: #aaaaaa;
         }
-
-        /* НОВАЯ ТЕМА САКУРА (Градиент Небо -> Поле) */
         [data-theme="sakura"] {
-            /* Градиент: Голубое небо -> Светлое -> Розовое поле */
-            --bg: linear-gradient(to bottom, #87CEEB 0%, #d4f1ff 35%, #ffd1dc 70%, #ffb7c5 100%);
-            --text: #333333;
-            --card-bg: rgba(255, 255, 255, 0.75); /* Полупрозрачные карточки */
-            --card-border: rgba(216, 27, 96, 0.2);
-            --text-muted: #666666;
+            --bg: transparent; /* Фон рисуется отдельным слоем */
+            --text: #2c3e50;
+            --card-bg: rgba(255, 255, 255, 0.9); /* Матовые карточки */
+            --card-border: rgba(216, 27, 96, 0.3);
+            --text-muted: #d81b60;
             --indicator-bg: #d81b60;
             --indicator-text: #ffffff;
-            --nav-bg: rgba(255, 255, 255, 0.85);
-            --particle: #ff69b4; /* Ярко-розовые лепестки */
+            --nav-bg: rgba(255, 255, 255, 0.9);
+            --particle: #ff69b4;
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; font-family: sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; transition: background 0.5s, color 0.3s; }
         
-        /* background вместо background-color, чтобы работал градиент */
-        body { 
-            margin: 0; 
-            font-family: sans-serif; 
-            background: var(--bg); 
-            background-attachment: fixed; /* Градиент не скроллится */
-            color: var(--text); 
-            overflow-x: hidden; 
-            transition: background 0.5s, color 0.3s; 
+        /* СЛОЙ С ПЕЙЗАЖЕМ САКУРЫ */
+        #sakura-landscape {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; display: none; overflow: hidden; pointer-events: none;
         }
+        [data-theme="sakura"] #sakura-landscape { display: block; }
+        [data-theme="sakura"] body { background: #87CEEB; }
+
+        /* Небо */
+        .sky { position: absolute; top: 0; left: 0; width: 100%; height: 75%; background: linear-gradient(to bottom, #64b5f6 0%, #e1f5fe 100%); }
         
+        /* Солнце */
+        .sun { 
+            position: absolute; top: -60px; right: -60px; width: 300px; height: 300px; 
+            background: radial-gradient(circle, #ffffff 10%, #fff59d 40%, rgba(255,255,255,0) 70%);
+            border-radius: 50%; box-shadow: 0 0 100px 50px rgba(255, 255, 255, 0.8);
+            animation: sunGlow 4s infinite alternate;
+        }
+        @keyframes sunGlow {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Поле */
+        .field { 
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 25%; 
+            background: linear-gradient(to bottom, #aed581 0%, #7cb342 100%);
+            border-top-left-radius: 50% 20px; border-top-right-radius: 50% 20px;
+        }
+
+        /* Деревья (силуэты на горизонте) */
+        .tree { position: absolute; bottom: 22%; font-size: 120px; line-height: 1; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2)); }
+        .tree-left { left: -20px; }
+        .tree-right { right: -20px; transform: scaleX(-1); }
+
+        /* ОСНОВНОЙ КОНТЕНТ */
         #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
         .app-container { position: relative; z-index: 1; padding: 15px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 120px; }
         
@@ -68,14 +88,13 @@
         .wave-container { width: 60px; height: 40px; }
         .header-right { display: flex; gap: 10px; }
         
-        .icon-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--card-bg); backdrop-filter: blur(5px); border: 2px solid var(--card-border); display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; transition: 0.3s; }
+        .icon-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--card-bg); border: 2px solid var(--card-border); display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; transition: 0.3s; }
         .icon-btn svg { width: 24px; height: 24px; fill: var(--text); }
         .profile-btn img { width: 100%; height: 100%; object-fit: cover; display: none; }
         
-        .school-status { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: var(--text-muted); }
+        .school-status { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: var(--text-muted); }
         .school-status strong { color: var(--text); }
         
-        /* НАВИГАЦИЯ */
         .tabs-nav { position: fixed; bottom: 20px; left: 15px; right: 15px; max-width: 570px; margin: 0 auto; background: var(--nav-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 16px; padding: 5px; z-index: 100; display: flex; overflow: hidden; transition: 0.3s; }
         .tab-indicator { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(33.333% - 3.33px); background: var(--indicator-bg); border-radius: 12px; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s; z-index: 1; }
         .tab-btn { flex: 1; background: none; border: none; color: var(--text-muted); font-size: 13px; font-weight: bold; padding: 10px 0; border-radius: 12px; cursor: pointer; transition: color 0.2s; position: relative; z-index: 2; }
@@ -84,12 +103,12 @@
         .tab-content { display: none; animation: fadeIn 0.4s ease; }
         .tab-content.active { display: block; }
         
-        .card { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; color: var(--text); }
+        .card { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; color: var(--text); }
         .card h2 { font-size: 15px; margin: 0; font-weight: 500; }
         .card .grade { font-size: 18px; font-weight: bold; width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--text); }
         
         .schedule-grid { display: flex; flex-direction: column; gap: 12px; }
-        .day-block { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 16px; padding: 15px; color: var(--text); transition: 0.3s; }
+        .day-block { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); border-radius: 16px; padding: 15px; color: var(--text); transition: 0.3s; }
         .day-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; }
         .lesson-item { display: flex; gap: 10px; padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--card-border); }
         .lesson-item:last-child { border-bottom: none; }
@@ -98,16 +117,16 @@
         .lesson-subject { font-weight: 500; margin-bottom: 2px; }
         .lesson-teacher { color: var(--text-muted); font-size: 11px; }
         
-        .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); background-attachment: fixed; opacity: 0.98; backdrop-filter: blur(15px); z-index: 200; padding: 20px; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; color: var(--text); }
+        .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--card-bg); backdrop-filter: blur(15px); z-index: 200; padding: 20px; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; color: var(--text); }
         .slide-screen.active { transform: translateX(0); }
-        .back-btn { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); color: var(--text); border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; }
+        .back-btn { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text); border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; }
         .detail-title { font-size: 32px; margin: 0 0 5px 0; }
         .detail-teacher { color: var(--text-muted); font-size: 14px; margin-bottom: 25px; }
-        .detail-box { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 15px; padding: 20px; margin-bottom: 20px; }
+        .detail-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 15px; padding: 20px; margin-bottom: 20px; }
         .detail-box h3 { margin: 0 0 10px 0; font-size: 13px; color: var(--text-muted); }
         .detail-box p { margin: 0; font-size: 15px; line-height: 1.5; }
         
-        .grades-wall { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 15px; padding: 20px; }
+        .grades-wall { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 15px; padding: 20px; }
         .grades-wall h3 { margin: 0 0 15px 0; font-size: 13px; color: var(--text-muted); }
         .grades-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
         .grade-chip { width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; font-weight: bold; border: 2px solid var(--text-muted); background: var(--card-bg); color: var(--text); }
@@ -123,6 +142,7 @@
         .theme-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 300; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s; }
         .theme-modal.active { opacity: 1; pointer-events: all; }
         .theme-content { background: var(--bg); border: 1px solid var(--card-border); padding: 20px; border-radius: 20px; width: 80%; max-width: 300px; text-align: center; transform: scale(0.9); transition: 0.3s; color: var(--text); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        [data-theme="sakura"] .theme-content { background: #fff; }
         .theme-modal.active .theme-content { transform: scale(1); }
         .theme-option { display: block; width: 100%; padding: 12px; margin-bottom: 10px; background: var(--card-bg); color: var(--text); border: 1px solid var(--card-border); border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
         .theme-option:last-child { margin-bottom: 0; }
@@ -132,6 +152,15 @@
     </style>
 </head>
 <body data-theme="dark">
+    <!-- ФОНОВЫЙ ПЕЙЗАЖ САКУРЫ -->
+    <div id="sakura-landscape">
+        <div class="sky"></div>
+        <div class="sun"></div>
+        <div class="field"></div>
+        <div class="tree tree-left">🌸</div>
+        <div class="tree tree-right">🌸</div>
+    </div>
+
     <canvas id="snow"></canvas>
     <div class="app-container">
         <header>

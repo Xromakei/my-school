@@ -12,24 +12,38 @@
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { margin: 0; font-family: sans-serif; background-color: #000; color: #fff; overflow-x: hidden; }
         #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-        .app-container { position: relative; z-index: 1; padding: 15px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; }
+        
+        /* Увеличили нижний отступ, чтобы контент не прятался за меню */
+        .app-container { position: relative; z-index: 1; padding: 15px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 100px; }
+        
         header { display: flex; justify-content: space-between; margin-bottom: 15px; }
         .wave-container { width: 60px; height: 40px; }
         .profile-btn { width: 45px; height: 45px; border-radius: 50%; background: #222; border: 2px solid #555; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden;}
         .profile-btn svg { width: 24px; height: 24px; fill: #fff; }
         .profile-btn img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        
         .school-status { background: #111; border: 1px solid #222; border-radius: 12px; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: #aaa;}
         .school-status strong { color: #fff; }
         
-        /* НАВИГАЦИЯ */
-        .tabs-nav { display: flex; background: #111; border: 1px solid #333; border-radius: 16px; padding: 5px; margin-bottom: 15px; position: relative; overflow: hidden; }
-        /* Ползунок теперь позиционируется в пикселях через JS */
+        /* НАВИГАЦИЯ ТЕПЕРЬ ВНИЗУ И ФИКСИРОВАНА */
+        .tabs-nav { 
+            position: fixed; 
+            bottom: 20px; 
+            left: 15px; 
+            right: 15px; 
+            max-width: 570px; 
+            margin: 0 auto; 
+            background: rgba(20, 20, 20, 0.95); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid #333; 
+            border-radius: 16px; 
+            padding: 5px; 
+            z-index: 100; 
+            overflow: hidden; 
+        }
         .tab-indicator { position: absolute; top: 5px; bottom: 5px; left: 5px; background: #fff; border-radius: 12px; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 1; }
-        
         .tab-btn { flex: 1; background: none; border: none; color: #888; font-size: 13px; font-weight: bold; padding: 10px 0; border-radius: 12px; cursor: pointer; transition: color 0.2s; position: relative; z-index: 2; }
-        /* Активный класс теперь меняет только цвет текста */
-        .tab-btn.active { color: #000; }
-        .tab-btn.highlight { color: #000; } /* Класс для подсветки при перетаскивании */
+        .tab-btn.active, .tab-btn.highlight { color: #000; }
 
         .tab-content { display: none; animation: fadeIn 0.4s ease; }
         .tab-content.active { display: block; }
@@ -46,7 +60,7 @@
         .lesson-info { flex: 1; }
         .lesson-subject { font-weight: 500; margin-bottom: 2px; }
         .lesson-teacher { color: #888; font-size: 11px; }
-        .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(15px); z-index: 10; padding: 20px; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; }
+        .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(15px); z-index: 200; padding: 20px; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; }
         .slide-screen.active { transform: translateX(0); }
         .back-btn { background: #222; border: 1px solid #444; color: #fff; border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; }
         .detail-title { font-size: 32px; margin: 0 0 5px 0; }
@@ -86,15 +100,18 @@
             <span id="status-text">Загрузка...</span>
             <span id="status-time"></span>
         </div>
-        <div class="tabs-nav" id="tabs-nav">
-            <div class="tab-indicator" id="tab-indicator"></div>
-            <button class="tab-btn active" onclick="switchTab(0)">Домашка</button>
-            <button class="tab-btn" onclick="switchTab(1)">Оценки</button>
-            <button class="tab-btn" onclick="switchTab(2)">Расписание</button>
-        </div>
+        
         <div id="tab-homework" class="tab-content active"><div id="subjects-list"></div></div>
         <div id="tab-grades" class="tab-content"><div class="schedule-grid" id="all-grades-list"></div></div>
         <div id="tab-schedule" class="tab-content"><div class="schedule-grid" id="schedule-list"></div></div>
+    </div>
+
+    <!-- Меню вынесено за пределы контейнера, чтобы фиксироваться внизу -->
+    <div class="tabs-nav" id="tabs-nav">
+        <div class="tab-indicator" id="tab-indicator"></div>
+        <button class="tab-btn active" onclick="switchTab(0)">Домашка</button>
+        <button class="tab-btn" onclick="switchTab(1)">Оценки</button>
+        <button class="tab-btn" onclick="switchTab(2)">Расписание</button>
     </div><div class="slide-screen" id="detail-screen">
     <button class="back-btn" onclick="closeDetail()">← Назад</button>
     <h1 class="detail-title" id="detail-subject">Предмет</h1>
@@ -226,7 +243,6 @@
             }
         }
 
-        // === ЛОГИКА ПЕРЕТАСКИВАНИЯ ВКЛАДОК ===
         var currentTabIndex = 0;
         var tabsNav = document.getElementById('tabs-nav');
         var indicator = document.getElementById('tab-indicator');
@@ -239,7 +255,6 @@
         var currentTranslateX = 0;
         var tabWidth = 0;
 
-        // Функция принудительного переключения контента (без анимации ползунка)
         function updateContent(index) {
             for (var i = 0; i < tabButtons.length; i++) {
                 tabButtons[i].classList.remove('active');
@@ -252,7 +267,6 @@
             currentTabIndex = index;
         }
 
-        // Обычный клик по кнопке
         function switchTab(index) {
             if (index < 0 || index > 2) return;
             updateContent(index);
@@ -261,7 +275,6 @@
             indicator.style.transform = 'translateX(' + targetTranslate + 'px)';
         }
 
-        // Инициализация размеров ползунка при загрузке и повороте экрана
         function initTabsWidth() {
             tabWidth = tabsNav.offsetWidth / 3;
             indicator.style.width = tabWidth + 'px';
@@ -271,56 +284,37 @@
         tabsNav.addEventListener('touchstart', function(e) {
             isDragging = true;
             startX = e.touches[0].clientX;
-            
-            // Берем текущую позицию ползунка перед началом движения
             var matrix = new WebKitCSSMatrix(window.getComputedStyle(indicator).transform);
             currentTranslateX = matrix.m41; 
-            
-            indicator.style.transition = 'none'; // Отключаем анимацию для мгновенного следования за пальцем
+            indicator.style.transition = 'none';
         });
 
         tabsNav.addEventListener('touchmove', function(e) {
             if (!isDragging) return;
-            
             var deltaX = e.touches[0].clientX - startX;
             var newTranslateX = currentTranslateX + deltaX;
-
-            // Ограничиваем движение рамками панели (от 0 до конца)
             if (newTranslateX < 0) newTranslateX = 0;
             if (newTranslateX > tabWidth * 2) newTranslateX = tabWidth * 2;
-
-            // Двигаем капсулу ровно за пальцем
             indicator.style.transform = 'translateX(' + newTranslateX + 'px)';
-
-            // Вычисляем, над какой вкладкой сейчас ползунок (по его центру)
             var capsuleCenter = newTranslateX + (tabWidth / 2);
             var hoverIndex = Math.floor(capsuleCenter / tabWidth);
             if (hoverIndex > 2) hoverIndex = 2;
-
-            // Если мы навели на новую вкладку, переключаем контент и цвет текста "на лету"
-            if (hoverIndex !== currentTabIndex) {
-                updateContent(hoverIndex);
-            }
+            if (hoverIndex !== currentTabIndex) updateContent(hoverIndex);
         });
 
         tabsNav.addEventListener('touchend', function(e) {
             if (!isDragging) return;
             isDragging = false;
-            indicator.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)'; // Включаем анимацию обратно
-            
-            // Округляем до ближайшей вкладки
+            indicator.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
             var capsuleCenter = parseInt(indicator.style.transform.replace('translateX(', '').replace('px)', '')) + (tabWidth / 2);
             var finalIndex = Math.round(capsuleCenter / tabWidth);
-            
             if (finalIndex < 0) finalIndex = 0;
             if (finalIndex > 2) finalIndex = 2;
-
-            switchTab(finalIndex); // Магнитим капсулу к центру
+            switchTab(finalIndex);
         });
 
         window.addEventListener('resize', initTabsWidth);
 
-        // === ОСТАЛЬНОЙ КОД ===
         function renderSubjects() {
             var container = document.getElementById('subjects-list');
             container.innerHTML = '';
@@ -480,8 +474,6 @@
             renderSchedule();
             applyProfileSettings(); 
             updateTimerDisplay();
-            
-            // Инициализация вкладок
             initTabsWidth();
             updateContent(0);
 

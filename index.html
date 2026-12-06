@@ -13,8 +13,7 @@
         body { margin: 0; font-family: sans-serif; background-color: #000; color: #fff; overflow-x: hidden; }
         #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
         
-        /* Увеличили нижний отступ, чтобы контент не прятался за меню */
-        .app-container { position: relative; z-index: 1; padding: 15px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 100px; }
+        .app-container { position: relative; z-index: 1; padding: 15px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 120px; }
         
         header { display: flex; justify-content: space-between; margin-bottom: 15px; }
         .wave-container { width: 60px; height: 40px; }
@@ -25,7 +24,7 @@
         .school-status { background: #111; border: 1px solid #222; border-radius: 12px; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: #aaa;}
         .school-status strong { color: #fff; }
         
-        /* НАВИГАЦИЯ ТЕПЕРЬ ВНИЗУ И ФИКСИРОВАНА */
+        /* НАВИГАЦИЯ ВНИЗУ */
         .tabs-nav { 
             position: fixed; 
             bottom: 20px; 
@@ -39,11 +38,40 @@
             border-radius: 16px; 
             padding: 5px; 
             z-index: 100; 
-            overflow: hidden; 
+            display: flex;
+            overflow: hidden;
         }
-        .tab-indicator { position: absolute; top: 5px; bottom: 5px; left: 5px; background: #fff; border-radius: 12px; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 1; }
-        .tab-btn { flex: 1; background: none; border: none; color: #888; font-size: 13px; font-weight: bold; padding: 10px 0; border-radius: 12px; cursor: pointer; transition: color 0.2s; position: relative; z-index: 2; }
-        .tab-btn.active, .tab-btn.highlight { color: #000; }
+        
+        /* Ползунок теперь на процентах */
+        .tab-indicator { 
+            position: absolute; 
+            top: 5px; 
+            bottom: 5px; 
+            left: 5px; 
+            width: calc(33.333% - 3.33px); 
+            background: #fff; 
+            border-radius: 12px; 
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); 
+            z-index: 1; 
+        }
+        
+        .tab-btn { 
+            flex: 1; 
+            background: none; 
+            border: none; 
+            color: #888; 
+            font-size: 13px; 
+            font-weight: bold; 
+            padding: 10px 0; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: color 0.2s; 
+            position: relative; 
+            z-index: 2; 
+        }
+        
+        /* Активная кнопка всегда черная (она под белой капсулой) */
+        .tab-btn.active { color: #000 !important; }
 
         .tab-content { display: none; animation: fadeIn 0.4s ease; }
         .tab-content.active { display: block; }
@@ -106,7 +134,7 @@
         <div id="tab-schedule" class="tab-content"><div class="schedule-grid" id="schedule-list"></div></div>
     </div>
 
-    <!-- Меню вынесено за пределы контейнера, чтобы фиксироваться внизу -->
+    <!-- Меню внизу -->
     <div class="tabs-nav" id="tabs-nav">
         <div class="tab-indicator" id="tab-indicator"></div>
         <button class="tab-btn active" onclick="switchTab(0)">Домашка</button>
@@ -243,6 +271,7 @@
             }
         }
 
+        // === ЛОГИКА ПЕРЕТАСКИВАНИЯ ВКЛАДОК (В ПРОЦЕНТАХ) ===
         var currentTabIndex = 0;
         var tabsNav = document.getElementById('tabs-nav');
         var indicator = document.getElementById('tab-indicator');
@@ -252,17 +281,13 @@
         
         var isDragging = false;
         var startX = 0;
-        var currentTranslateX = 0;
-        var tabWidth = 0;
 
         function updateContent(index) {
             for (var i = 0; i < tabButtons.length; i++) {
                 tabButtons[i].classList.remove('active');
-                tabButtons[i].classList.remove('highlight');
                 tabContents[i].classList.remove('active');
             }
             tabButtons[index].classList.add('active');
-            tabButtons[index].classList.add('highlight');
             document.getElementById('tab-' + tabNames[index]).classList.add('active');
             currentTabIndex = index;
         }
@@ -271,50 +296,63 @@
             if (index < 0 || index > 2) return;
             updateContent(index);
             indicator.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
-            var targetTranslate = index * tabWidth;
-            indicator.style.transform = 'translateX(' + targetTranslate + 'px)';
+            // Индикатор сдвигается ровно на 100% своей ширины за каждый шаг
+            indicator.style.transform = 'translateX(' + (index * 100) + '%)';
         }
 
-        function initTabsWidth() {
-            tabWidth = tabsNav.offsetWidth / 3;
-            indicator.style.width = tabWidth + 'px';
-            indicator.style.transform = 'translateX(' + (currentTabIndex * tabWidth) + 'px)';
-        }
+        // Инициализация при старте
+        indicator.style.transform = 'translateX(0%)';
 
         tabsNav.addEventListener('touchstart', function(e) {
             isDragging = true;
             startX = e.touches[0].clientX;
-            var matrix = new WebKitCSSMatrix(window.getComputedStyle(indicator).transform);
-            currentTranslateX = matrix.m41; 
-            indicator.style.transition = 'none';
+            indicator.style.transition = 'none'; // Отключаем плавность, чтобы следовал за пальцем
         });
 
         tabsNav.addEventListener('touchmove', function(e) {
             if (!isDragging) return;
+            
             var deltaX = e.touches[0].clientX - startX;
-            var newTranslateX = currentTranslateX + deltaX;
-            if (newTranslateX < 0) newTranslateX = 0;
-            if (newTranslateX > tabWidth * 2) newTranslateX = tabWidth * 2;
-            indicator.style.transform = 'translateX(' + newTranslateX + 'px)';
-            var capsuleCenter = newTranslateX + (tabWidth / 2);
-            var hoverIndex = Math.floor(capsuleCenter / tabWidth);
+            // Считаем, сколько процентов ширины одной вкладки мы прошли
+            // (ДельтаХ делим на 1/3 ширины всего меню)
+            var percentDelta = (deltaX / (tabsNav.offsetWidth / 3)) * 100;
+            
+            // Текущая позиция в процентах = индекс * 100 + сдвиг
+            var currentTranslatePercent = (currentTabIndex * 100) + percentDelta;
+
+            // Ограничиваем капсулу рамками (от 0% до 200%)
+            if (currentTranslatePercent < 0) currentTranslatePercent = 0;
+            if (currentTranslatePercent > 200) currentTranslatePercent = 200;
+
+            indicator.style.transform = 'translateX(' + currentTranslatePercent + '%)';
+
+            // Определяем, над какой вкладкой сейчас капсула
+            var hoverIndex = Math.floor(currentTranslatePercent / 100);
             if (hoverIndex > 2) hoverIndex = 2;
-            if (hoverIndex !== currentTabIndex) updateContent(hoverIndex);
+            if (hoverIndex < 0) hoverIndex = 0;
+
+            // Перекрашиваем текст на лету
+            if (hoverIndex !== currentTabIndex) {
+                updateContent(hoverIndex);
+            }
         });
 
         tabsNav.addEventListener('touchend', function(e) {
             if (!isDragging) return;
             isDragging = false;
             indicator.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
-            var capsuleCenter = parseInt(indicator.style.transform.replace('translateX(', '').replace('px)', '')) + (tabWidth / 2);
-            var finalIndex = Math.round(capsuleCenter / tabWidth);
+            
+            // Находим ближайшую вкладку
+            var capsulePos = parseInt(indicator.style.transform.replace('translateX(', '').replace('%)', ''));
+            var finalIndex = Math.round(capsulePos / 100);
+            
             if (finalIndex < 0) finalIndex = 0;
             if (finalIndex > 2) finalIndex = 2;
-            switchTab(finalIndex);
+
+            switchTab(finalIndex); // Магнитим
         });
 
-        window.addEventListener('resize', initTabsWidth);
-
+        // === ОСТАЛЬНОЙ КОД ===
         function renderSubjects() {
             var container = document.getElementById('subjects-list');
             container.innerHTML = '';
@@ -474,8 +512,8 @@
             renderSchedule();
             applyProfileSettings(); 
             updateTimerDisplay();
-            initTabsWidth();
-            updateContent(0);
+            
+            switchTab(0);
 
             var c = document.getElementById('waveCanvas');
             if(c) {

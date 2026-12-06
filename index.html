@@ -207,11 +207,20 @@
             var timeStr = now.getHours() + ":" + (now.getMinutes() < 10 ? '0' + now.getMinutes() : now.getMinutes());
 
             var context = "Ты — умный ИИ-помощник в школьном дневнике. Отвечай кратко, дружелюбно и по делу.\n";
-            context += "Сейчас " + today + ", время " + timeStr + ".\n";
-            context += "Расписание звонков: 1) 8:00-8:40, 2) 8:45-9:25, 3) 9:45-10:25, 4) 10:45-11:25, 5) 11:45-12:25, 6) 12:30-13:10.\n";
-            context += "Расписание на сегодня (" + today + "): " + (scheduleData[today] ? scheduleData[today].map((s, i) => (i+1) + ". " + s.subject).join(", ") : "Уроков нет") + ".\n";
-            context += "Домашние задания: " + schoolData.map(s => s.subject + ": " + s.homework).join(" | ") + ".\n";
-            context += "Вопрос ученика: " + text;
+context += "Сейчас " + today + ", время " + timeStr + ".\n";
+context += "Расписание звонков: 1) 8:00-8:40, 2) 8:45-9:25, 3) 9:45-10:25, 4) 10:45-11:25, 5) 11:45-12:25, 6) 12:30-13:10.\n";
+
+// ТЕПЕРЬ ПЕРЕДАЕМ ПОЛНОЕ РАСПИСАНИЕ НА ВСЮ НЕДЕЛЮ
+context += "ПОЛНОЕ РАСПИСАНИЕ НА НЕДЕЛЮ:\n";
+for (var day in scheduleData) {
+    if (scheduleData.hasOwnProperty(day)) {
+        context += day + ": " + scheduleData[day].map((s, i) => (i+1) + ". " + s.subject).join(", ") + "\n";
+    }
+}
+
+context += "\nДомашние задания: " + schoolData.map(s => s.subject + ": " + s.homework).join(" | ") + ".\n";
+context += "ВАЖНО: Если ученик спрашивает про 'завтра', сначала определи, какой завтра день недели, и найди этот день в полном расписании выше. НЕ ВЫДУМЫВАЙ уроки, бери их строго из списка.\n";
+context += "Вопрос ученика: " + text;
 
             try {
                 // Вызов Puter.js (без ключей и CORS)

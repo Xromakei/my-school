@@ -261,62 +261,67 @@
         }
 
         async function sendAIMessage() {
-            var input = document.getElementById('ai-input');
-            var text = input.value.trim();
-            if (!text) return;
+    var input = document.getElementById('ai-input');
+    var text = input.value.trim();
+    if (!text) return;
 
-            appendMessage(text, 'user');
-            input.value = '';
+    appendMessage(text, 'user');
+    input.value = '';
 
-            if (GEMINI_API_KEY === "ВСТАВЬ_СЮДА_СВОЙ_КЛЮЧ") {
-                appendMessage("Ошибка: Ты не вставил API-ключ в код!", "bot");
-                return;
-            }
+    appendMessage("Думаю...", 'bot');
+    var msgs = document.getElementById('ai-messages');
+    var loadingMsg = msgs.lastChild;
 
-            // Добавляем "мозги" приложению: отправляем ИИ расписание и домашки
-            var context = "Ты — полезный ИИ-помощник в школьном дневнике. Вот данные ученика:\n";
-            context += "Домашние задания: " + JSON.stringify(schoolData.map(s => s.subject + ": " + s.homework)) + "\n";
-            context += "Расписание: " + JSON.stringify(scheduleData) + "\n";
-            context += "Отвечай кратко, по делу, помогай решать задачи и писать тексты. Вопрос ученика: " + text;
-
-            appendMessage("Думаю...", 'bot'); // Временное сообщение
-            var msgs = document.getElementById('ai-messages');
-            var loadingMsg = msgs.lastChild;
-
-try {
-    // Бесплатный API без ключа, совместимый с OpenAI
-    var response = await fetch('https://api.llmfreeapis.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-            // Заголовок Authorization не нужен
-        },
-        body: JSON.stringify({
-            model: 'free-ai', // Бесплатная модель
-            messages: [
-                { role: 'system', content: 'Ты — полезный ИИ-помощник в школьном дневнике. Отвечай кратко и по делу.' },
-                { role: 'user', content: text }
-            ]
-        })
+    // --- СБОР ДАННЫХ О ШКОЛЕ ---
+    var context = "Ты — встроенный ИИ-помощник в школьном дневнике ученика. Твоя задача — помогать ему учиться. Вот актуальные данные ученика:\n";
+    
+    context += "1. Расписание уроков по дням недели:\n" + JSON.stringify(scheduleData, null, 2) + "\n\n";
+    
+    context += "2. Расписание звонков:\n";
+    bells.forEach(function(b, i) {
+        context += (i + 1) + " урок: с " + b.start + " до " + b.end + "\n";
     });
+    
+    context += "\n3. Домашние задания:\n";
+    schoolData.forEach(function(s) {
+        context += s.subject + ": " + s.homework + "\n";
+    });
+    
+    context += "\nИспользуй эти данные, чтобы ответить на вопрос ученика. Если спрашивают про следующий урок, смотри на текущее время и расписание. Если спрашивают про домашку — бери из списка выше.\n";
+    context += "Вопрос ученика: " + text;
 
-    var data = await response.json();
+    try {
+        // Используем бесплатный API
+        var response = await fetch('https://api.llmfreeapis.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                model: 'free-ai',
+                messages: [
+                    { role: 'user', content: context }
+                ]
+            })
+        });
 
-    // Проверка на ошибки от сервера
-    if (!response.ok) {
-        loadingMsg.innerText = "Ошибка API (" + response.status + "): " + (data.error ? data.error.message : "Неизвестная ошибка");
-        return;
+        var data = await response.json();
+
+        if (!response.ok) {
+            loadingMsg.innerText = "Ошибка API (" + response.status + "): " + (data.error ? data.error.message : "Неизвестная ошибка");
+            return;
+        }
+
+        if (data.choices && data.choices[0].message.content) {
+            loadingMsg.innerText = data.choices[0].message.content;
+        } else {
+            loadingMsg.innerText = "Пустой ответ. Попробуй переформулировать вопрос.";
+        }
+
+    } catch (error) {
+        loadingMsg.innerText = "Сетевая ошибка: " + error.message;
     }
-
-    if (data.choices && data.choices[0].message.content) {
-        loadingMsg.innerText = data.choices[0].message.content;
-    } else {
-        loadingMsg.innerText = "Пустой ответ. Попробуй переформулировать вопрос.";
-    }
-
-} catch (error) {
-    loadingMsg.innerText = "Сетевая ошибка: " + error.message;
-}
+        }
         }
 
         // === ОСТАЛЬНОЙ КОД ПРИЛОЖЕНИЯ ===

@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- ЗАЩИТА ОТ КЕША -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
     <title>Дневник</title>
     <link rel="manifest" href="manifest.json">
     <style>
@@ -41,7 +47,6 @@
         .lesson-subject { font-weight: 500; margin-bottom: 2px; }
         .lesson-teacher { color: #888; font-size: 11px; }
 
-        /* ИЗМЕНЕНО: Экраны выезжают СПРАВА (translateX) */
         .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(15px); z-index: 10; padding: 20px; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; }
         .slide-screen.active { transform: translateX(0); }
         
@@ -281,7 +286,6 @@
             if (profileScreen.classList.contains('active')) profileScreen.classList.remove('active');
         });
 
-        // СВАЙП: Теперь свайп идет от ПРАВОГО края влево
         function addSwipeToClose(elementId, closeFunc) {
             var el = document.getElementById(elementId);
             var startX = 0, startY = 0;
@@ -292,7 +296,6 @@
             el.addEventListener('touchend', function(e) {
                 var endX = e.changedTouches[0].screenX;
                 var endY = e.changedTouches[0].screenY;
-                // startX > window.innerWidth - 50 означает, что палец начал движение от правого края
                 if (startX > window.innerWidth - 50 && (startX - endX) > 80 && Math.abs(endY - startY) < 50) {
                     closeFunc();
                 }
@@ -334,19 +337,22 @@
             }
         }
 
-        // ОБНОВЛЕННЫЙ ТАЙМЕР: Запоминает общее время
+        // ТАЙМЕР: Загружаем сохраненное время
         var totalTime = parseInt(localStorage.getItem('appTotalTime')) || 0;
         
-        setInterval(function() {
-            totalTime++;
-            localStorage.setItem('appTotalTime', totalTime); // Сохраняем каждую секунду
-            
+        function updateTimerDisplay() {
             var h = Math.floor(totalTime / 3600).toString().padStart(2, '0');
             var m = Math.floor((totalTime % 3600) / 60).toString().padStart(2, '0');
             var s = (totalTime % 60).toString().padStart(2, '0');
-            
             var el = document.getElementById('session-timer');
             if (el) el.innerText = h + ':' + m + ':' + s;
+        }
+
+        // Запускаем счетчик
+        setInterval(function() {
+            totalTime++;
+            localStorage.setItem('appTotalTime', totalTime);
+            updateTimerDisplay();
         }, 1000);
 
         window.onload = function() {
@@ -356,12 +362,8 @@
             renderSchedule();
             applyProfileSettings(); 
             
-            // Сразу показываем сохраненное время при загрузке
-            var h = Math.floor(totalTime / 3600).toString().padStart(2, '0');
-            var m = Math.floor((totalTime % 3600) / 60).toString().padStart(2, '0');
-            var s = (totalTime % 60).toString().padStart(2, '0');
-            var el = document.getElementById('session-timer');
-            if (el) el.innerText = h + ':' + m + ':' + s;
+            // Сразу показываем время при загрузке
+            updateTimerDisplay();
             
             var c = document.getElementById('waveCanvas');
             if(c) {

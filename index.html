@@ -284,23 +284,32 @@
             var loadingMsg = msgs.lastChild;
 
             try {
-                var response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: context }] }]
-                    })
-                });
+    // Используем самую актуальную стабильную модель
+    var response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${GEMINI_API_KEY}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            contents: [{ parts: [{ text: context }] }]
+        })
+    });
 
-                var data = await response.json();
-                
-                if (data.candidates && data.candidates[0].content.parts[0].text) {
-                    loadingMsg.innerText = data.candidates[0].content.parts[0].text;
-                } else {
-                    loadingMsg.innerText = "Не удалось получить ответ. Проверь ключ.";
-                }
-            } catch (error) {
-                loadingMsg.innerText = "Ошибка подключения к ИИ: " + error.message;
+    var data = await response.json();
+    
+    // Если HTTP-статус не 200 — выводим текст ошибки от Google
+    if (!response.ok) {
+        loadingMsg.innerText = "Ошибка API (" + response.status + "): " + (data.error ? data.error.message : "Неизвестная ошибка");
+        return;
+    }
+
+    // Извлекаем ответ модели
+    if (data.candidates && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text) {
+        loadingMsg.innerText = data.candidates[0].content.parts[0].text;
+    } else {
+        loadingMsg.innerText = "Пустой ответ. Причина: " + JSON.stringify(data);
+    }
+
+} catch (error) {
+    loadingMsg.innerText = "Сетевая ошибка: " + error.message;
             }
         }
 

@@ -6,6 +6,9 @@
     <title>Дневник</title>
     <link rel="manifest" href="manifest.json">
     <style>
+        /* ВОТ ОНА, МАГИЧЕСКАЯ СТРОЧКА, КОТОРАЯ ВСЁ ИСПРАВЛЯЕТ */
+        * { box-sizing: border-box; }
+        
         body { margin: 0; font-family: sans-serif; background-color: #000; color: #fff; overflow-x: hidden; }
         #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
         .app-container { position: relative; z-index: 1; padding: 15px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; }
@@ -40,7 +43,6 @@
         .lesson-subject { font-weight: 500; margin-bottom: 2px; }
         .lesson-teacher { color: #888; font-size: 11px; }
 
-        /* Экраны (Детали и Профиль) */
         .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(15px); z-index: 10; padding: 20px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; }
         .slide-screen.active { transform: translateY(0); }
         
@@ -60,11 +62,10 @@
         .grade-chip.g3 { border-color: #444; color: #444; border-style: dashed; }
         .grade-chip.g2 { border-color: #f44; color: #f44; }
 
-        /* Стили для профиля */
         .avatar-edit { width: 100px; height: 100px; border-radius: 50%; background: #222; border: 2px dashed #555; margin: 0 auto 20px auto; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; position: relative; }
         .avatar-edit img { width: 100%; height: 100%; object-fit: cover; display: none; }
         .avatar-edit span { font-size: 30px; color: #888; }
-        .input-field { width: 100%; box-sizing: border-box; background: #111; border: 1px solid #333; color: #fff; padding: 15px; border-radius: 12px; font-size: 16px; margin-bottom: 15px; outline: none; }
+        .input-field { width: 100%; background: #111; border: 1px solid #333; color: #fff; padding: 15px; border-radius: 12px; font-size: 16px; margin-bottom: 15px; outline: none; }
         .input-field:focus { border-color: #fff; }
         
         #error-box { display: none; color: #f44; background: #300; padding: 15px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; }
@@ -118,18 +119,14 @@
         <button class="back-btn" onclick="closeProfile()">← Назад</button>
         <h1 class="detail-title">Профиль</h1>
         
-        <!-- Аватарка -->
         <div class="avatar-edit" onclick="document.getElementById('avatar-input').click()">
             <span id="avatar-placeholder">📷</span>
             <img id="avatar-preview" src="">
         </div>
-        <!-- Скрытый инпут для выбора фото -->
         <input type="file" id="avatar-input" accept="image/*" style="display: none;" onchange="handleAvatar(event)">
         
-        <!-- Ввод ника -->
         <input type="text" id="nickname-input" class="input-field" placeholder="Введи свой ник" onchange="saveNickname()">
         
-        <!-- Время в приложении -->
         <div class="detail-box">
             <h3>Время в приложении</h3>
             <p id="session-timer">00:00:00</p>
@@ -268,7 +265,6 @@
             }
         }
 
-        // --- ЛОГИКА ПРОФИЛЯ ---
         function openProfile() {
             document.getElementById('profile-screen').classList.add('active');
             history.pushState({ screen: 'profile' }, '');
@@ -281,7 +277,6 @@
             }
         }
 
-        // Обработка системного свайпа "Назад"
         window.addEventListener('popstate', function(event) {
             var detailScreen = document.getElementById('detail-screen');
             var profileScreen = document.getElementById('profile-screen');
@@ -289,7 +284,6 @@
             if (profileScreen.classList.contains('active')) profileScreen.classList.remove('active');
         });
 
-        // Свайп пальцем для экранов
         function addSwipeToClose(elementId, closeFunc) {
             var el = document.getElementById(elementId);
             var startX = 0, startY = 0;
@@ -308,45 +302,39 @@
         addSwipeToClose('detail-screen', closeDetail);
         addSwipeToClose('profile-screen', closeProfile);
 
-        // Сохранение Ника
         function saveNickname() {
             var nick = document.getElementById('nickname-input').value;
             localStorage.setItem('userNick', nick);
         }
 
-        // Загрузка Аватарки
         function handleAvatar(event) {
             var file = event.target.files[0];
             if (file) {
                 var reader = new FileReader();
                 reader.onload = function(e) {
                     var base64 = e.target.result;
-                    localStorage.setItem('userAvatar', base64); // Сохраняем в память телефона
+                    localStorage.setItem('userAvatar', base64); 
                     applyProfileSettings();
                 };
                 reader.readAsDataURL(file);
             }
         }
 
-        // Применение сохраненных настроек при запуске
         function applyProfileSettings() {
             var savedNick = localStorage.getItem('userNick');
             if (savedNick) document.getElementById('nickname-input').value = savedNick;
 
             var savedAvatar = localStorage.getItem('userAvatar');
             if (savedAvatar) {
-                // Меняем большую аватарку в профиле
                 document.getElementById('avatar-preview').src = savedAvatar;
                 document.getElementById('avatar-preview').style.display = 'block';
                 document.getElementById('avatar-placeholder').style.display = 'none';
-                // Меняем маленькую аватарку в шапке
                 document.getElementById('profile-icon-img').src = savedAvatar;
                 document.getElementById('profile-icon-img').style.display = 'block';
                 document.getElementById('profile-icon-svg').style.display = 'none';
             }
         }
 
-        // Таймер времени в приложении
         var startTime = Date.now();
         setInterval(function() {
             var diff = Math.floor((Date.now() - startTime) / 1000);
@@ -362,7 +350,7 @@
             renderSubjects();
             renderAllGrades();
             renderSchedule();
-            applyProfileSettings(); // Загружаем ник и аву
+            applyProfileSettings(); 
             
             var c = document.getElementById('waveCanvas');
             if(c) {

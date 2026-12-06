@@ -6,9 +6,7 @@
     <title>Дневник</title>
     <link rel="manifest" href="manifest.json">
     <style>
-        /* ВОТ ОНА, МАГИЧЕСКАЯ СТРОЧКА, КОТОРАЯ ВСЁ ИСПРАВЛЯЕТ */
         * { box-sizing: border-box; }
-        
         body { margin: 0; font-family: sans-serif; background-color: #000; color: #fff; overflow-x: hidden; }
         #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
         .app-container { position: relative; z-index: 1; padding: 15px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; }
@@ -43,8 +41,9 @@
         .lesson-subject { font-weight: 500; margin-bottom: 2px; }
         .lesson-teacher { color: #888; font-size: 11px; }
 
-        .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(15px); z-index: 10; padding: 20px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; }
-        .slide-screen.active { transform: translateY(0); }
+        /* ИЗМЕНЕНО: Экраны выезжают СПРАВА (translateX) */
+        .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(15px); z-index: 10; padding: 20px; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; }
+        .slide-screen.active { transform: translateX(0); }
         
         .back-btn { background: #222; border: 1px solid #444; color: #fff; border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; }
         .detail-title { font-size: 32px; margin: 0 0 5px 0; }
@@ -99,8 +98,7 @@
         <div id="tab-homework" class="tab-content active"><div id="subjects-list"></div></div>
         <div id="tab-grades" class="tab-content"><div class="schedule-grid" id="all-grades-list"></div></div>
         <div id="tab-schedule" class="tab-content"><div class="schedule-grid" id="schedule-list"></div></div>
-    </div>    <!-- Экран деталей -->
-    <div class="slide-screen" id="detail-screen">
+    </div>    <div class="slide-screen" id="detail-screen">
         <button class="back-btn" onclick="closeDetail()">← Назад</button>
         <h1 class="detail-title" id="detail-subject">Предмет</h1>
         <p class="detail-teacher" id="detail-teacher">Учитель</p>
@@ -114,7 +112,6 @@
         </div>
     </div>
 
-    <!-- Экран профиля -->
     <div class="slide-screen" id="profile-screen">
         <button class="back-btn" onclick="closeProfile()">← Назад</button>
         <h1 class="detail-title">Профиль</h1>
@@ -128,7 +125,7 @@
         <input type="text" id="nickname-input" class="input-field" placeholder="Введи свой ник" onchange="saveNickname()">
         
         <div class="detail-box">
-            <h3>Время в приложении</h3>
+            <h3>Общее время в приложении</h3>
             <p id="session-timer">00:00:00</p>
         </div>
     </div>
@@ -284,6 +281,7 @@
             if (profileScreen.classList.contains('active')) profileScreen.classList.remove('active');
         });
 
+        // СВАЙП: Теперь свайп идет от ПРАВОГО края влево
         function addSwipeToClose(elementId, closeFunc) {
             var el = document.getElementById(elementId);
             var startX = 0, startY = 0;
@@ -294,7 +292,8 @@
             el.addEventListener('touchend', function(e) {
                 var endX = e.changedTouches[0].screenX;
                 var endY = e.changedTouches[0].screenY;
-                if (startX < 50 && (endX - startX) > 80 && Math.abs(endY - startY) < 50) {
+                // startX > window.innerWidth - 50 означает, что палец начал движение от правого края
+                if (startX > window.innerWidth - 50 && (startX - endX) > 80 && Math.abs(endY - startY) < 50) {
                     closeFunc();
                 }
             }, {passive: true});
@@ -335,12 +334,17 @@
             }
         }
 
-        var startTime = Date.now();
+        // ОБНОВЛЕННЫЙ ТАЙМЕР: Запоминает общее время
+        var totalTime = parseInt(localStorage.getItem('appTotalTime')) || 0;
+        
         setInterval(function() {
-            var diff = Math.floor((Date.now() - startTime) / 1000);
-            var h = Math.floor(diff / 3600).toString().padStart(2, '0');
-            var m = Math.floor((diff % 3600) / 60).toString().padStart(2, '0');
-            var s = (diff % 60).toString().padStart(2, '0');
+            totalTime++;
+            localStorage.setItem('appTotalTime', totalTime); // Сохраняем каждую секунду
+            
+            var h = Math.floor(totalTime / 3600).toString().padStart(2, '0');
+            var m = Math.floor((totalTime % 3600) / 60).toString().padStart(2, '0');
+            var s = (totalTime % 60).toString().padStart(2, '0');
+            
             var el = document.getElementById('session-timer');
             if (el) el.innerText = h + ':' + m + ':' + s;
         }, 1000);
@@ -351,6 +355,13 @@
             renderAllGrades();
             renderSchedule();
             applyProfileSettings(); 
+            
+            // Сразу показываем сохраненное время при загрузке
+            var h = Math.floor(totalTime / 3600).toString().padStart(2, '0');
+            var m = Math.floor((totalTime % 3600) / 60).toString().padStart(2, '0');
+            var s = (totalTime % 60).toString().padStart(2, '0');
+            var el = document.getElementById('session-timer');
+            if (el) el.innerText = h + ':' + m + ':' + s;
             
             var c = document.getElementById('waveCanvas');
             if(c) {

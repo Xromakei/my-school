@@ -13,22 +13,17 @@
         .wave-container { width: 60px; height: 40px; }
         .profile-btn { width: 45px; height: 45px; border-radius: 50%; background: #222; border: 2px solid #555; display: flex; justify-content: center; align-items: center; cursor: pointer; }
         .profile-btn svg { width: 24px; height: 24px; fill: #fff; }
-        
         .school-status { background: #111; border: 1px solid #222; border-radius: 12px; padding: 10px 15px; margin-bottom: 20px; font-size: 13px; display: flex; justify-content: space-between; color: #aaa;}
         .school-status strong { color: #fff; }
-        
         .tabs-nav { display: flex; background: #111; border: 1px solid #333; border-radius: 16px; padding: 5px; margin-bottom: 20px; }
         .tab-btn { flex: 1; background: none; border: none; color: #888; font-size: 15px; font-weight: bold; padding: 12px 0; border-radius: 12px; cursor: pointer; transition: 0.3s; }
         .tab-btn.active { background: #fff; color: #000; }
-        
         .tab-content { display: none; animation: fadeIn 0.4s ease; }
         .tab-content.active { display: block; }
-        
         .card { background: #111; border: 1px solid #333; border-radius: 18px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
         .card:active { transform: scale(0.97); background: #222; }
         .card h2 { font-size: 17px; margin: 0; }
         .card .grade { font-size: 22px; font-weight: bold; width: 42px; height: 42px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid #fff; }
-        
         .schedule-grid { display: flex; flex-direction: column; gap: 15px; }
         .day-block { background: #111; border: 1px solid #333; border-radius: 16px; padding: 15px; }
         .day-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; border-bottom: 1px solid #333; padding-bottom: 8px; }
@@ -38,24 +33,14 @@
         .lesson-info { flex: 1; }
         .lesson-subject { font-weight: bold; margin-bottom: 2px; }
         .lesson-teacher { color: #888; font-size: 12px; }
-
-        /* Экран деталей */
-        .detail-screen { 
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px);
-            z-index: 10; padding: 20px; transform: translateY(100%); 
-            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; 
-        }
+        .detail-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); z-index: 10; padding: 20px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; }
         .detail-screen.active { transform: translateY(0); }
-        
         .back-btn { background: #222; border: 1px solid #444; color: #fff; border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; }
         .detail-title { font-size: 32px; margin: 0 0 5px 0; }
         .detail-teacher { color: #ccc; font-size: 14px; margin-bottom: 25px; }
-        
         .detail-box { background: #111; border: 1px solid #333; border-radius: 15px; padding: 20px; margin-bottom: 20px; }
         .detail-box h3 { margin: 0 0 10px 0; font-size: 13px; color: #888; }
         .detail-box p { margin: 0; font-size: 15px; line-height: 1.5; }
-        
         .grades-wall { background: #111; border: 1px solid #333; border-radius: 15px; padding: 20px; }
         .grades-wall h3 { margin: 0 0 15px 0; font-size: 13px; color: #888; }
         .grades-list { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -64,20 +49,16 @@
         .grade-chip.g4 { border-color: #888; color: #888; }
         .grade-chip.g3 { border-color: #444; color: #444; border-style: dashed; }
         .grade-chip.g2 { border-color: #f44; color: #f44; }
-
         .profile-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 20; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s; }
         .profile-modal.active { opacity: 1; pointer-events: all; }
         .profile-content { background: #111; border: 1px solid #333; padding: 30px; border-radius: 20px; text-align: center; transform: scale(0.9); transition: 0.3s; }
         .avatar-large { width: 90px; height: 90px; border-radius: 50%; background: #222; border: 2px solid #555; margin: 0 auto 15px auto; display: flex; justify-content: center; align-items: center; }
         .avatar-large svg { width: 45px; height: 45px; fill: #888; }
         .close-btn { background: #fff; color: #000; border: none; padding: 12px 24px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; }
-        
         #error-box { display: none; color: #f44; background: #300; padding: 15px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; }
-
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
-</head>
-<body>
+</head><body>
     <canvas id="snow"></canvas>
     <div class="app-container">
         <header>
@@ -104,7 +85,6 @@
     </div>
 
     <div class="detail-screen" id="detail-screen">
-        <!-- Кнопку оставил на всякий случай, но она теперь не обязательна -->
         <button class="back-btn" onclick="closeDetail(event)">← Назад</button>
         <h1 class="detail-title" id="detail-subject">Предмет</h1>
         <p class="detail-teacher" id="detail-teacher">Учитель</p>
@@ -217,13 +197,10 @@
             }
         }
 
-        // --- ОБНОВЛЕННАЯ ЛОГИКА ОТКРЫТИЯ/ЗАКРЫТИЯ ---
-        
         function openDetail(item) {
             document.getElementById('detail-subject').innerText = item.subject;
             document.getElementById('detail-teacher').innerText = 'Учитель: ' + item.teacher;
             document.getElementById('detail-homework').innerText = item.homework;
-            
             var gList = document.getElementById('detail-grades-list');
             gList.innerHTML = '';
             for (var i = item.history.length - 1; i >= 0; i--) {
@@ -232,25 +209,18 @@
                 chip.innerText = item.history[i];
                 gList.appendChild(chip);
             }
-            
             document.getElementById('detail-screen').classList.add('active');
-            
-            // ХИТРОСТЬ: Добавляем шаг в историю браузера
-            // Теперь свайп от края экрана сработает как "Назад"
             history.pushState({ screen: 'detail' }, '');
         }
 
         function closeDetail(e) {
             if(e) e.preventDefault();
             document.getElementById('detail-screen').classList.remove('active');
-            
-            // Если мы закрываем кнопкой, нужно откатить историю назад
             if (history.state && history.state.screen === 'detail') {
                 history.back();
             }
         }
 
-        // Ловим системный свайп "Назад" (от края экрана)
         window.addEventListener('popstate', function(event) {
             var detailScreen = document.getElementById('detail-screen');
             if (detailScreen.classList.contains('active')) {
@@ -258,7 +228,6 @@
             }
         });
 
-        // Дополнительный свайп пальцем прямо по экрану (от левого края)
         var touchStartX = 0;
         var touchStartY = 0;
         var detailScreen = document.getElementById('detail-screen');
@@ -271,20 +240,14 @@
         detailScreen.addEventListener('touchend', function(e) {
             var touchEndX = e.changedTouches[0].screenX;
             var touchEndY = e.changedTouches[0].screenY;
-            
-            // Если палец начал движение от самого левого края (первые 50 пикселей)
             if (touchStartX < 50) {
                 var deltaX = touchEndX - touchStartX;
                 var deltaY = Math.abs(touchEndY - touchStartY);
-                
-                // Если свайп вправо больше 80 пикселей и он горизонтальный
                 if (deltaX > 80 && deltaY < 50) {
                     closeDetail();
                 }
             }
         }, {passive: true});
-
-        // --- КОНЕЦ ЛОГИКИ СВАЙПА ---
 
         function openProfile() { document.getElementById('profile-modal').classList.add('active'); }
         function closeProfile() { document.getElementById('profile-modal').classList.remove('active'); }
@@ -323,4 +286,13 @@
                         var pt = p[i];
                         sctx.beginPath(); sctx.arc(pt.x, pt.y, pt.r, 0, Math.PI*2); sctx.fillStyle = '#fff'; sctx.fill();
                         pt.y += pt.d/50; pt.x += Math.sin(pt.y/50)*0.5;
-                        if (pt.y > s.height) { pt.y = -10; pt.x 
+                        if (pt.y > s.height) { pt.y = -10; pt.x = Math.random()*s.width; }
+                    }
+                    requestAnimationFrame(snow);
+                }
+                snow();
+            }
+        };
+    </script>
+</body>
+</html>

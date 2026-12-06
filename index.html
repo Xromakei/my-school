@@ -11,8 +11,9 @@
         .app-container { position: relative; z-index: 1; padding: 15px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; }
         header { display: flex; justify-content: space-between; margin-bottom: 15px; }
         .wave-container { width: 60px; height: 40px; }
-        .profile-btn { width: 45px; height: 45px; border-radius: 50%; background: #222; border: 2px solid #555; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+        .profile-btn { width: 45px; height: 45px; border-radius: 50%; background: #222; border: 2px solid #555; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden;}
         .profile-btn svg { width: 24px; height: 24px; fill: #fff; }
+        .profile-btn img { width: 100%; height: 100%; object-fit: cover; display: none; }
         
         .school-status { background: #111; border: 1px solid #222; border-radius: 12px; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: #aaa;}
         .school-status strong { color: #fff; }
@@ -24,7 +25,6 @@
         .tab-content { display: none; animation: fadeIn 0.4s ease; }
         .tab-content.active { display: block; }
         
-        /* УМЕНЬШЕННЫЕ КАРТОЧКИ */
         .card { background: #111; border: 1px solid #333; border-radius: 14px; padding: 10px 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
         .card:active { transform: scale(0.98); background: #222; }
         .card h2 { font-size: 15px; margin: 0; font-weight: 500; }
@@ -40,8 +40,10 @@
         .lesson-subject { font-weight: 500; margin-bottom: 2px; }
         .lesson-teacher { color: #888; font-size: 11px; }
 
-        .detail-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); z-index: 10; padding: 20px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; }
-        .detail-screen.active { transform: translateY(0); }
+        /* Экраны (Детали и Профиль) */
+        .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(15px); z-index: 10; padding: 20px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; }
+        .slide-screen.active { transform: translateY(0); }
+        
         .back-btn { background: #222; border: 1px solid #444; color: #fff; border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; }
         .detail-title { font-size: 32px; margin: 0 0 5px 0; }
         .detail-teacher { color: #ccc; font-size: 14px; margin-bottom: 25px; }
@@ -58,12 +60,12 @@
         .grade-chip.g3 { border-color: #444; color: #444; border-style: dashed; }
         .grade-chip.g2 { border-color: #f44; color: #f44; }
 
-        .profile-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 20; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s; }
-        .profile-modal.active { opacity: 1; pointer-events: all; }
-        .profile-content { background: #111; border: 1px solid #333; padding: 30px; border-radius: 20px; text-align: center; transform: scale(0.9); transition: 0.3s; }
-        .avatar-large { width: 90px; height: 90px; border-radius: 50%; background: #222; border: 2px solid #555; margin: 0 auto 15px auto; display: flex; justify-content: center; align-items: center; }
-        .avatar-large svg { width: 45px; height: 45px; fill: #888; }
-        .close-btn { background: #fff; color: #000; border: none; padding: 12px 24px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; }
+        /* Стили для профиля */
+        .avatar-edit { width: 100px; height: 100px; border-radius: 50%; background: #222; border: 2px dashed #555; margin: 0 auto 20px auto; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; position: relative; }
+        .avatar-edit img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .avatar-edit span { font-size: 30px; color: #888; }
+        .input-field { width: 100%; box-sizing: border-box; background: #111; border: 1px solid #333; color: #fff; padding: 15px; border-radius: 12px; font-size: 16px; margin-bottom: 15px; outline: none; }
+        .input-field:focus { border-color: #fff; }
         
         #error-box { display: none; color: #f44; background: #300; padding: 15px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -75,7 +77,8 @@
         <header>
             <div class="wave-container"><canvas id="waveCanvas"></canvas></div>
             <div class="profile-btn" onclick="openProfile()">
-                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                <svg id="profile-icon-svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                <img id="profile-icon-img" src="">
             </div>
         </header>
         
@@ -93,13 +96,11 @@
         </div>
         
         <div id="tab-homework" class="tab-content active"><div id="subjects-list"></div></div>
-        
-        <!-- НОВАЯ ВКЛАДКА С ОЦЕНКАМИ -->
         <div id="tab-grades" class="tab-content"><div class="schedule-grid" id="all-grades-list"></div></div>
-        
         <div id="tab-schedule" class="tab-content"><div class="schedule-grid" id="schedule-list"></div></div>
-    </div>    <div class="detail-screen" id="detail-screen">
-        <button class="back-btn" onclick="closeDetail(event)">← Назад</button>
+    </div>    <!-- Экран деталей -->
+    <div class="slide-screen" id="detail-screen">
+        <button class="back-btn" onclick="closeDetail()">← Назад</button>
         <h1 class="detail-title" id="detail-subject">Предмет</h1>
         <p class="detail-teacher" id="detail-teacher">Учитель</p>
         <div class="detail-box">
@@ -112,12 +113,26 @@
         </div>
     </div>
 
-    <div class="profile-modal" id="profile-modal" onclick="closeProfile()">
-        <div class="profile-content" onclick="event.stopPropagation()">
-            <div class="avatar-large"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>
-            <h2>Твое Имя</h2>
-            <p style="color:#888; margin-bottom:20px;">8 класс</p>
-            <button class="close-btn" onclick="closeProfile()">Закрыть</button>
+    <!-- Экран профиля -->
+    <div class="slide-screen" id="profile-screen">
+        <button class="back-btn" onclick="closeProfile()">← Назад</button>
+        <h1 class="detail-title">Профиль</h1>
+        
+        <!-- Аватарка -->
+        <div class="avatar-edit" onclick="document.getElementById('avatar-input').click()">
+            <span id="avatar-placeholder">📷</span>
+            <img id="avatar-preview" src="">
+        </div>
+        <!-- Скрытый инпут для выбора фото -->
+        <input type="file" id="avatar-input" accept="image/*" style="display: none;" onchange="handleAvatar(event)">
+        
+        <!-- Ввод ника -->
+        <input type="text" id="nickname-input" class="input-field" placeholder="Введи свой ник" onchange="saveNickname()">
+        
+        <!-- Время в приложении -->
+        <div class="detail-box">
+            <h3>Время в приложении</h3>
+            <p id="session-timer">00:00:00</p>
         </div>
     </div>
 
@@ -193,7 +208,6 @@
             }
         }
 
-        // ФУНКЦИЯ ОТРИСОВКИ ВСЕХ ОЦЕНОК
         function renderAllGrades() {
             var container = document.getElementById('all-grades-list');
             container.innerHTML = '';
@@ -202,8 +216,7 @@
                 if (item.history && item.history.length > 0) {
                     var block = document.createElement('div');
                     block.className = 'day-block';
-                    var html = '<div class="day-title">' + item.subject + '</div>';
-                    html += '<div class="grades-list">';
+                    var html = '<div class="day-title">' + item.subject + '</div><div class="grades-list">';
                     for (var j = item.history.length - 1; j >= 0; j--) {
                         html += '<div class="grade-chip g' + item.history[j] + '">' + item.history[j] + '</div>';
                     }
@@ -248,50 +261,108 @@
             history.pushState({ screen: 'detail' }, '');
         }
 
-        function closeDetail(e) {
-            if(e) e.preventDefault();
+        function closeDetail() {
             document.getElementById('detail-screen').classList.remove('active');
             if (history.state && history.state.screen === 'detail') {
                 history.back();
             }
         }
 
+        // --- ЛОГИКА ПРОФИЛЯ ---
+        function openProfile() {
+            document.getElementById('profile-screen').classList.add('active');
+            history.pushState({ screen: 'profile' }, '');
+        }
+
+        function closeProfile() {
+            document.getElementById('profile-screen').classList.remove('active');
+            if (history.state && history.state.screen === 'profile') {
+                history.back();
+            }
+        }
+
+        // Обработка системного свайпа "Назад"
         window.addEventListener('popstate', function(event) {
             var detailScreen = document.getElementById('detail-screen');
-            if (detailScreen.classList.contains('active')) {
-                detailScreen.classList.remove('active');
-            }
+            var profileScreen = document.getElementById('profile-screen');
+            if (detailScreen.classList.contains('active')) detailScreen.classList.remove('active');
+            if (profileScreen.classList.contains('active')) profileScreen.classList.remove('active');
         });
 
-        var touchStartX = 0;
-        var touchStartY = 0;
-        var detailScreen = document.getElementById('detail-screen');
-
-        detailScreen.addEventListener('touchstart', function(e) {
-            touchStartX = e.changedTouches[0].screenX;
-            touchStartY = e.changedTouches[0].screenY;
-        }, {passive: true});
-
-        detailScreen.addEventListener('touchend', function(e) {
-            var touchEndX = e.changedTouches[0].screenX;
-            var touchEndY = e.changedTouches[0].screenY;
-            if (touchStartX < 50) {
-                var deltaX = touchEndX - touchStartX;
-                var deltaY = Math.abs(touchEndY - touchStartY);
-                if (deltaX > 80 && deltaY < 50) {
-                    closeDetail();
+        // Свайп пальцем для экранов
+        function addSwipeToClose(elementId, closeFunc) {
+            var el = document.getElementById(elementId);
+            var startX = 0, startY = 0;
+            el.addEventListener('touchstart', function(e) {
+                startX = e.changedTouches[0].screenX;
+                startY = e.changedTouches[0].screenY;
+            }, {passive: true});
+            el.addEventListener('touchend', function(e) {
+                var endX = e.changedTouches[0].screenX;
+                var endY = e.changedTouches[0].screenY;
+                if (startX < 50 && (endX - startX) > 80 && Math.abs(endY - startY) < 50) {
+                    closeFunc();
                 }
-            }
-        }, {passive: true});
+            }, {passive: true});
+        }
+        addSwipeToClose('detail-screen', closeDetail);
+        addSwipeToClose('profile-screen', closeProfile);
 
-        function openProfile() { document.getElementById('profile-modal').classList.add('active'); }
-        function closeProfile() { document.getElementById('profile-modal').classList.remove('active'); }
+        // Сохранение Ника
+        function saveNickname() {
+            var nick = document.getElementById('nickname-input').value;
+            localStorage.setItem('userNick', nick);
+        }
+
+        // Загрузка Аватарки
+        function handleAvatar(event) {
+            var file = event.target.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var base64 = e.target.result;
+                    localStorage.setItem('userAvatar', base64); // Сохраняем в память телефона
+                    applyProfileSettings();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Применение сохраненных настроек при запуске
+        function applyProfileSettings() {
+            var savedNick = localStorage.getItem('userNick');
+            if (savedNick) document.getElementById('nickname-input').value = savedNick;
+
+            var savedAvatar = localStorage.getItem('userAvatar');
+            if (savedAvatar) {
+                // Меняем большую аватарку в профиле
+                document.getElementById('avatar-preview').src = savedAvatar;
+                document.getElementById('avatar-preview').style.display = 'block';
+                document.getElementById('avatar-placeholder').style.display = 'none';
+                // Меняем маленькую аватарку в шапке
+                document.getElementById('profile-icon-img').src = savedAvatar;
+                document.getElementById('profile-icon-img').style.display = 'block';
+                document.getElementById('profile-icon-svg').style.display = 'none';
+            }
+        }
+
+        // Таймер времени в приложении
+        var startTime = Date.now();
+        setInterval(function() {
+            var diff = Math.floor((Date.now() - startTime) / 1000);
+            var h = Math.floor(diff / 3600).toString().padStart(2, '0');
+            var m = Math.floor((diff % 3600) / 60).toString().padStart(2, '0');
+            var s = (diff % 60).toString().padStart(2, '0');
+            var el = document.getElementById('session-timer');
+            if (el) el.innerText = h + ':' + m + ':' + s;
+        }, 1000);
 
         window.onload = function() {
             calculateEndTime();
             renderSubjects();
-            renderAllGrades(); // Запускаем новую вкладку
+            renderAllGrades();
             renderSchedule();
+            applyProfileSettings(); // Загружаем ник и аву
             
             var c = document.getElementById('waveCanvas');
             if(c) {

@@ -42,7 +42,6 @@
             overflow: hidden;
         }
         
-        /* Ползунок теперь на процентах */
         .tab-indicator { 
             position: absolute; 
             top: 5px; 
@@ -70,7 +69,7 @@
             z-index: 2; 
         }
         
-        /* Активная кнопка всегда черная (она под белой капсулой) */
+        /* Активная кнопка всегда черная */
         .tab-btn.active { color: #000 !important; }
 
         .tab-content { display: none; animation: fadeIn 0.4s ease; }
@@ -134,7 +133,6 @@
         <div id="tab-schedule" class="tab-content"><div class="schedule-grid" id="schedule-list"></div></div>
     </div>
 
-    <!-- Меню внизу -->
     <div class="tabs-nav" id="tabs-nav">
         <div class="tab-indicator" id="tab-indicator"></div>
         <button class="tab-btn active" onclick="switchTab(0)">Домашка</button>
@@ -271,7 +269,7 @@
             }
         }
 
-        // === ЛОГИКА ПЕРЕТАСКИВАНИЯ ВКЛАДОК (В ПРОЦЕНТАХ) ===
+        // === ЛОГИКА ПЕРЕТАСКИВАНИЯ (БЕЗ ПРЫЖКОВ) ===
         var currentTabIndex = 0;
         var tabsNav = document.getElementById('tabs-nav');
         var indicator = document.getElementById('tab-indicator');
@@ -281,59 +279,60 @@
         
         var isDragging = false;
         var startX = 0;
+        var startTabIndex = 0; // <--- КЛЮЧЕВАЯ ПЕРЕМЕННАЯ: запоминает, с какой вкладки начался свайп
 
-        function updateContent(index) {
+        function updateContentClasses(index) {
             for (var i = 0; i < tabButtons.length; i++) {
                 tabButtons[i].classList.remove('active');
                 tabContents[i].classList.remove('active');
             }
             tabButtons[index].classList.add('active');
             document.getElementById('tab-' + tabNames[index]).classList.add('active');
-            currentTabIndex = index;
         }
 
         function switchTab(index) {
             if (index < 0 || index > 2) return;
-            updateContent(index);
+            currentTabIndex = index;
+            updateContentClasses(index);
             indicator.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
-            // Индикатор сдвигается ровно на 100% своей ширины за каждый шаг
             indicator.style.transform = 'translateX(' + (index * 100) + '%)';
         }
 
-        // Инициализация при старте
+        // Инициализация
         indicator.style.transform = 'translateX(0%)';
 
         tabsNav.addEventListener('touchstart', function(e) {
             isDragging = true;
             startX = e.touches[0].clientX;
-            indicator.style.transition = 'none'; // Отключаем плавность, чтобы следовал за пальцем
+            startTabIndex = currentTabIndex; // Фиксируем старт!
+            indicator.style.transition = 'none'; 
         });
 
         tabsNav.addEventListener('touchmove', function(e) {
             if (!isDragging) return;
             
             var deltaX = e.touches[0].clientX - startX;
-            // Считаем, сколько процентов ширины одной вкладки мы прошли
-            // (ДельтаХ делим на 1/3 ширины всего меню)
             var percentDelta = (deltaX / (tabsNav.offsetWidth / 3)) * 100;
             
-            // Текущая позиция в процентах = индекс * 100 + сдвиг
-            var currentTranslatePercent = (currentTabIndex * 100) + percentDelta;
+            // Считаем от СТАРТОВОЙ вкладки, а не от текущей (иначе будут прыжки)
+            var currentTranslatePercent = (startTabIndex * 100) + percentDelta;
 
-            // Ограничиваем капсулу рамками (от 0% до 200%)
+            // Ограничиваем (0% это первая, 200% это третья)
             if (currentTranslatePercent < 0) currentTranslatePercent = 0;
             if (currentTranslatePercent > 200) currentTranslatePercent = 200;
 
+            // Двигаем капсулу плавно за пальцем
             indicator.style.transform = 'translateX(' + currentTranslatePercent + '%)';
 
-            // Определяем, над какой вкладкой сейчас капсула
-            var hoverIndex = Math.floor(currentTranslatePercent / 100);
+            // Определяем, над какой вкладкой капсула прямо сейчас
+            var hoverIndex = Math.round(currentTranslatePercent / 100);
             if (hoverIndex > 2) hoverIndex = 2;
             if (hoverIndex < 0) hoverIndex = 0;
 
-            // Перекрашиваем текст на лету
+            // Если наехали на новую — переключаем контент
             if (hoverIndex !== currentTabIndex) {
-                updateContent(hoverIndex);
+                currentTabIndex = hoverIndex;
+                updateContentClasses(hoverIndex);
             }
         });
 
@@ -341,15 +340,8 @@
             if (!isDragging) return;
             isDragging = false;
             indicator.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
-            
-            // Находим ближайшую вкладку
-            var capsulePos = parseInt(indicator.style.transform.replace('translateX(', '').replace('%)', ''));
-            var finalIndex = Math.round(capsulePos / 100);
-            
-            if (finalIndex < 0) finalIndex = 0;
-            if (finalIndex > 2) finalIndex = 2;
-
-            switchTab(finalIndex); // Магнитим
+            // Магнитим к текущей активной вкладке
+            indicator.style.transform = 'translateX(' + (currentTabIndex * 100) + '%)';
         });
 
         // === ОСТАЛЬНОЙ КОД ===

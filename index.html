@@ -257,8 +257,16 @@
 
     var currentBase64Image = null; 
 
-    function openAIChat() { document.getElementById('ai-chat').classList.add('active'); }
-    function closeAIChat() { document.getElementById('ai-chat').classList.remove('active'); }
+    function openAIChat() { 
+    document.getElementById('ai-chat').classList.add('active'); 
+    history.pushState({ screen: 'ai-chat' }, '');
+}
+function closeAIChat() { 
+    document.getElementById('ai-chat').classList.remove('active'); 
+    if (history.state && history.state.screen === 'ai-chat') {
+        history.back();
+    }
+}
     function handleAIKeyPress(e) { if (e.key === 'Enter') sendAIMessage(); }
     
     // Специальная функция для отрисовки сообщения пользователя с фото
@@ -389,9 +397,31 @@
         function openProfile() { document.getElementById('profile-screen').classList.add('active'); history.pushState({ screen: 'profile' }, ''); }
         function closeProfile() { document.getElementById('profile-screen').classList.remove('active'); if (history.state && history.state.screen === 'profile') history.back(); }
 
-        window.addEventListener('popstate', function(event) { var d = document.getElementById('detail-screen'); var p = document.getElementById('profile-screen'); var ai = document.getElementById('ai-chat'); if (d.classList.contains('active')) d.classList.remove('active'); if (p.classList.contains('active')) p.classList.remove('active'); if (ai.classList.contains('active')) ai.classList.remove('active'); });
+        window.addEventListener('popstate', function(event) {
+    var d = document.getElementById('detail-screen');
+    var p = document.getElementById('profile-screen');
+    var ai = document.getElementById('ai-chat');
+    if (d.classList.contains('active')) d.classList.remove('active');
+    if (p.classList.contains('active')) p.classList.remove('active');
+    if (ai.classList.contains('active')) ai.classList.remove('active');
+});
         function addSwipeToClose(elementId, closeFunc) { var el = document.getElementById(elementId); var startX = 0, startY = 0; el.addEventListener('touchstart', function(e) { startX = e.changedTouches[0].screenX; startY = e.changedTouches[0].screenY; }, {passive: true}); el.addEventListener('touchend', function(e) { var endX = e.changedTouches[0].screenX; var endY = e.changedTouches[0].screenY; if (startX > window.innerWidth - 50 && (startX - endX) > 80 && Math.abs(endY - startY) < 50) closeFunc(); }, {passive: true}); }
-        addSwipeToClose('detail-screen', closeDetail); addSwipeToClose('profile-screen', closeProfile); addSwipeToClose('ai-chat', closeAIChat);
+        function addSwipeToClose(elementId, closeFunc) { 
+    var el = document.getElementById(elementId); 
+    var startX = 0, startY = 0; 
+    el.addEventListener('touchstart', function(e) { 
+        startX = e.changedTouches[0].screenX; 
+        startY = e.changedTouches[0].screenY; 
+    }, {passive: true}); 
+    el.addEventListener('touchend', function(e) { 
+        var endX = e.changedTouches[0].screenX; 
+        var endY = e.changedTouches[0].screenY; 
+        // Если палец начал движение в правой половине экрана (startX > window.innerWidth / 2) и провел влево
+        if (startX > (window.innerWidth / 2) && (startX - endX) > 80 && Math.abs(endY - startY) < 60) {
+            closeFunc(); 
+        }
+    }, {passive: true}); 
+        }
 
         function saveNickname() { localStorage.setItem('userNick', document.getElementById('nickname-input').value); }
         function handleAvatar(event) { var file = event.target.files[0]; if (file) { var reader = new FileReader(); reader.onload = function(e) { localStorage.setItem('userAvatar', e.target.result); applyProfileSettings(); }; reader.readAsDataURL(file); } }

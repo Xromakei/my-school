@@ -8,6 +8,33 @@
     <link rel="manifest" href="manifest.json">
     <script src="https://js.puter.com/v2/"></script>
     <style>
+      /* ЭКРАН ЗАГРУЗКИ */
+#splash-screen {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background-color: #000; z-index: 9999;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    transition: opacity 0.6s ease-out, visibility 0.6s ease-out;
+}
+#splash-screen.hidden {
+    opacity: 0; visibility: hidden;
+}
+.splash-robot {
+    font-size: 70px; margin-bottom: 20px; 
+    animation: floatRobot 2s infinite ease-in-out;
+}
+.splash-logo {
+    font-size: 32px; font-weight: bold; color: #fff; letter-spacing: 4px;
+    animation: pulseGlow 1.5s infinite alternate;
+}
+@keyframes floatRobot {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+    100% { transform: translateY(0); }
+}
+@keyframes pulseGlow {
+    0% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.2); transform: scale(0.95); }
+    100% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 40px rgba(255, 255, 255, 0.4); transform: scale(1.05); }
+}
         :root, [data-theme="dark"] { --bg: #000; --text: #fff; --card-bg: #111; --card-border: #333; --text-muted: #888; --indicator-bg: #fff; --indicator-text: #000; --nav-bg: rgba(20, 20, 20, 0.95); --particle: #fff; --glass-bg: rgba(15, 15, 15, 0.7); --glass-border: rgba(255, 255, 255, 0.1); --glass-inner-bg: rgba(30, 30, 30, 0.5); --ai-user-msg: #333; --ai-bot-msg: #1a1a1a; }
         [data-theme="light"] { --bg: #f2f2f2; --text: #111; --card-bg: #fff; --card-border: #ddd; --text-muted: #666; --indicator-bg: #111; --indicator-text: #fff; --nav-bg: rgba(255, 255, 255, 0.95); --particle: #aaa; --glass-bg: rgba(255, 255, 255, 0.7); --glass-border: rgba(0, 0, 0, 0.1); --glass-inner-bg: rgba(255, 255, 255, 0.5); --ai-user-msg: #e0e0e0; --ai-bot-msg: #fff; }
         [data-theme="sakura"] { --bg: linear-gradient(to bottom, #89f7fe 0%, #66a6ff 100%); --text: #333; --card-bg: rgba(255, 255, 255, 0.85); --card-border: rgba(255, 255, 255, 0.5); --text-muted: #666; --indicator-bg: #d81b60; --indicator-text: #fff; --nav-bg: rgba(255, 255, 255, 0.85); --particle: #ff69b4; --glass-bg: rgba(255, 255, 255, 0.4); --glass-border: rgba(255, 255, 255, 0.6); --glass-inner-bg: rgba(255, 255, 255, 0.5); --ai-user-msg: #d81b60; --ai-bot-msg: rgba(255,255,255,0.8); }
@@ -106,6 +133,11 @@
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head><body data-theme="dark">
+  <!-- Красивый экран загрузки -->
+<div id="splash-screen">
+    <div class="splash-robot">🤖</div>
+    <div class="splash-logo">ДНЕВНИК</div>
+</div>
     <canvas id="snow"></canvas>
     <div class="app-container">
         <header>
@@ -373,7 +405,11 @@
         function initCanvas() { canvas = document.getElementById('snow'); ctx = canvas.getContext('2d'); canvas.width = window.innerWidth; canvas.height = window.innerHeight; particleArray = []; for (var i = 0; i < 70; i++) { particleArray.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 3 + 1, d: Math.random() * 2 + 1, sway: Math.random() * 2 + 1, rot: Math.random() * 360, rotSpeed: Math.random() * 2 - 1 }); } }
         function drawParticles() { ctx.clearRect(0, 0, canvas.width, canvas.height); var isSakura = document.body.getAttribute('data-theme') === 'sakura'; var particleColor = getComputedStyle(document.body).getPropertyValue('--particle').trim(); for (var i = 0; i < particleArray.length; i++) { var p = particleArray[i]; ctx.fillStyle = particleColor; ctx.beginPath(); if (isSakura) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180); ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); p.rot += p.rotSpeed; } else { ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); } p.y += p.d; p.x += Math.sin(p.y / 50) * p.sway * 0.5; if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; } } requestAnimationFrame(drawParticles); }
 
-        window.onload = function() {
+        // Прячем экран загрузки через 1.5 секунды
+setTimeout(function() {
+    var splash = document.getElementById('splash-screen');
+    if (splash) splash.classList.add('hidden');
+}, 1500);window.onload = function() {
             try {
                 applySystemTheme(); updateSchoolStatus(); setInterval(updateSchoolStatus, 30000);
                 renderSubjects(); renderAllGrades(); renderSchedule(); applyProfileSettings(); updateTimerDisplay(); switchTab(0);

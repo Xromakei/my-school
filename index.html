@@ -67,9 +67,9 @@
 .grades-wall h3 { margin: 0 0 15px 0; font-size: 13px; color: var(--text-muted); }
 .grades-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
-.grade-chip { width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; font-weight: bold; border: 2px solid var(--text-muted); background: var(--card-bg); color: var(--text); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.grade-chip { width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; font-weight: bold; border: 2px solid var(--text-muted); background: var(--card-bg); color: var(--text); transition: transform 0.2s ease, box-shadow 0.2s ease; }
 .grade-chip.g5 { border-color: var(--text); }
-.grade-chip.grabbed { transform: translateY(-30px) scale(1.8); z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.6); pointer-events: none; transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.grade-chip.grabbed { transform: translateY(-75px) scale(1.8); z-index: 100; box-shadow: 0 15px 30px rgba(0,0,0,0.8); pointer-events: none; border-color: var(--indicator-bg); }
 
 .avatar-edit { width: 100px; height: 100px; border-radius: 50%; background: var(--glass-inner-bg); border: 2px dashed var(--text-muted); margin: 0 auto 20px auto; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; position: relative; }
 .avatar-edit img { width: 100%; height: 100%; object-fit: cover; display: none; }
@@ -287,21 +287,41 @@
         function renderSchedule() { var container = document.getElementById('schedule-list'); container.innerHTML = ''; for (var day in scheduleData) { if (scheduleData.hasOwnProperty(day)) { var lessons = scheduleData[day]; var dayBlock = document.createElement('div'); dayBlock.className = 'day-block'; var html = '<div class="day-title">' + day + '</div>'; for (var i = 0; i < lessons.length; i++) { var bellStr = (i < bells.length) ? ('<span style="float:right; font-size:11px; color:var(--text-muted);">' + bells[i].start + ' - ' + bells[i].end + '</span>') : ''; html += '<div class="lesson-item"><div class="lesson-num">' + (i + 1) + '</div><div class="lesson-info"><div class="lesson-subject">' + lessons[i].subject + bellStr + '</div><div class="lesson-teacher">' + lessons[i].teacher + '</div></div></div>'; } dayBlock.innerHTML = html; container.appendChild(dayBlock); } } }
 
         function initGradeTouchInteraction() {
-            var container = document.getElementById('all-grades-list'); if (!container) return;
+            var container = document.getElementById('all-grades-list'); 
+            if (!container) return;
             var activeChip = null;
+
             function handleTouch(e) {
-                var touch = e.touches[0]; var elem = document.elementFromPoint(touch.clientX, touch.clientY);
-                if (elem && elem.classList.contains('grade-chip')) {
-                    if (activeChip !== elem) {
+                var touch = e.touches[0]; 
+                var elems = document.elementsFromPoint(touch.clientX, touch.clientY);
+                var targetChip = null;
+                
+                for (var i = 0; i < elems.length; i++) {
+                    if (elems[i].classList.contains('grade-chip')) {
+                        targetChip = elems[i];
+                        break;
+                    }
+                }
+
+                if (targetChip) {
+                    if (activeChip !== targetChip) {
                         if (activeChip) activeChip.classList.remove('grabbed');
-                        activeChip = elem; activeChip.classList.add('grabbed');
+                        activeChip = targetChip; 
+                        activeChip.classList.add('grabbed');
                         if (navigator.vibrate) navigator.vibrate(10); 
                     }
-                } else { if (activeChip) { activeChip.classList.remove('grabbed'); activeChip = null; } }
+                }
             }
+
             container.addEventListener('touchstart', handleTouch, { passive: true });
             container.addEventListener('touchmove', handleTouch, { passive: true });
-            var endTouch = function() { if (activeChip) { activeChip.classList.remove('grabbed'); activeChip = null; } };
+            
+            var endTouch = function() { 
+                if (activeChip) { 
+                    activeChip.classList.remove('grabbed'); 
+                    activeChip = null; 
+                } 
+            };
             container.addEventListener('touchend', endTouch);
             container.addEventListener('touchcancel', endTouch);
         }

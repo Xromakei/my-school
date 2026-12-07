@@ -8,39 +8,21 @@
     <link rel="manifest" href="manifest.json">
     <script src="https://js.puter.com/v2/"></script>
     <style>
-      /* ЭКРАН ЗАГРУЗКИ */
-#splash-screen {
-    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-    background-color: #000; z-index: 9999;
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-    transition: opacity 0.6s ease-out, visibility 0.6s ease-out;
-}
-#splash-screen.hidden {
-    opacity: 0; visibility: hidden;
-}
-.splash-robot {
-    font-size: 70px; margin-bottom: 20px; 
-    animation: floatRobot 2s infinite ease-in-out;
-}
-.splash-logo {
-    font-size: 32px; font-weight: bold; color: #fff; letter-spacing: 4px;
-    animation: pulseGlow 1.5s infinite alternate;
-}
-@keyframes floatRobot {
-    0% { transform: translateY(0); }
-    50% { transform: translateY(-15px); }
-    100% { transform: translateY(0); }
-}
-@keyframes pulseGlow {
-    0% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.2); transform: scale(0.95); }
-    100% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 40px rgba(255, 255, 255, 0.4); transform: scale(1.05); }
-}
         :root, [data-theme="dark"] { --bg: #000; --text: #fff; --card-bg: #111; --card-border: #333; --text-muted: #888; --indicator-bg: #fff; --indicator-text: #000; --nav-bg: rgba(20, 20, 20, 0.95); --particle: #fff; --glass-bg: rgba(15, 15, 15, 0.7); --glass-border: rgba(255, 255, 255, 0.1); --glass-inner-bg: rgba(30, 30, 30, 0.5); --ai-user-msg: #333; --ai-bot-msg: #1a1a1a; }
         [data-theme="light"] { --bg: #f2f2f2; --text: #111; --card-bg: #fff; --card-border: #ddd; --text-muted: #666; --indicator-bg: #111; --indicator-text: #fff; --nav-bg: rgba(255, 255, 255, 0.95); --particle: #aaa; --glass-bg: rgba(255, 255, 255, 0.7); --glass-border: rgba(0, 0, 0, 0.1); --glass-inner-bg: rgba(255, 255, 255, 0.5); --ai-user-msg: #e0e0e0; --ai-bot-msg: #fff; }
         [data-theme="sakura"] { --bg: linear-gradient(to bottom, #89f7fe 0%, #66a6ff 100%); --text: #333; --card-bg: rgba(255, 255, 255, 0.85); --card-border: rgba(255, 255, 255, 0.5); --text-muted: #666; --indicator-bg: #d81b60; --indicator-text: #fff; --nav-bg: rgba(255, 255, 255, 0.85); --particle: #ff69b4; --glass-bg: rgba(255, 255, 255, 0.4); --glass-border: rgba(255, 255, 255, 0.6); --glass-inner-bg: rgba(255, 255, 255, 0.5); --ai-user-msg: #d81b60; --ai-bot-msg: rgba(255,255,255,0.8); }
         
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { margin: 0; font-family: sans-serif; background: var(--bg); background-attachment: fixed; color: var(--text); overflow-x: hidden; transition: background 0.5s, color 0.3s; }
+        
+        /* Экран загрузки */
+        #splash-screen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #000; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.6s ease-out, visibility 0.6s ease-out; }
+        #splash-screen.hidden { opacity: 0; visibility: hidden; }
+        .splash-robot { font-size: 70px; margin-bottom: 20px; animation: floatRobot 2s infinite ease-in-out; }
+        .splash-logo { font-size: 32px; font-weight: bold; color: #fff; letter-spacing: 4px; animation: pulseGlow 1.5s infinite alternate; }
+        @keyframes floatRobot { 0% { transform: translateY(0); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0); } }
+        @keyframes pulseGlow { 0% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.2); transform: scale(0.95); } 100% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 40px rgba(255, 255, 255, 0.4); transform: scale(1.05); } }
+
         #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
         .app-container { position: relative; z-index: 1; padding: 15px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 120px; }
         
@@ -49,187 +31,147 @@
         .header-right { display: flex; gap: 10px; }
         .icon-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--card-bg); border: 2px solid var(--card-border); display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; transition: 0.3s; }
         .icon-btn svg { width: 24px; height: 24px; fill: var(--text); }
-        .profile-btn img { width: 100%; height: 100%; object-fit: cover; display: none; }
-        
-        .school-status { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: var(--text-muted); }
-        .school-status strong { color: var(--text); }
-        
-        .tabs-nav { position: fixed; bottom: 20px; left: 15px; right: 15px; max-width: 570px; margin: 0 auto; background: var(--nav-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 16px; padding: 5px; z-index: 100; display: flex; overflow: hidden; transition: 0.3s; }
-        .tab-indicator { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(33.333% - 3.33px); background: var(--indicator-bg); border-radius: 12px; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s; z-index: 1; }
-        .tab-btn { flex: 1; background: none; border: none; color: var(--text-muted); font-size: 13px; font-weight: bold; padding: 10px 0; border-radius: 12px; cursor: pointer; transition: color 0.2s; position: relative; z-index: 2; }
-        .tab-btn.active { color: var(--indicator-text) !important; }
-        
-        .tab-content { display: none; animation: fadeIn 0.4s ease; }
-        .tab-content.active { display: block; }
-        .card { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; color: var(--text); }
-        .card h2 { font-size: 15px; margin: 0; font-weight: 500; }
-        .card .grade { font-size: 18px; font-weight: bold; width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--text); }        .schedule-grid { display: flex; flex-direction: column; gap: 12px; }
-        .day-block { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); border-radius: 16px; padding: 15px; color: var(--text); transition: 0.3s; }
-        .day-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; }
-        .lesson-item { display: flex; gap: 10px; padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--card-border); }
-        .lesson-item:last-child { border-bottom: none; }
-        .lesson-num { color: var(--text-muted); font-weight: bold; width: 15px; }
-        .lesson-info { flex: 1; }
-        .lesson-subject { font-weight: 500; margin-bottom: 2px; }
-        .lesson-teacher { color: var(--text-muted); font-size: 11px; }
-        
-        .slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-left: 1px solid var(--glass-border); z-index: 200; padding: 20px; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; color: var(--text); }
-        .slide-screen.active { transform: translateX(0); }
-        .back-btn { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text); border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; backdrop-filter: blur(5px); }
-        .detail-title { font-size: 32px; margin: 0 0 5px 0; }
-        .detail-teacher { color: var(--text-muted); font-size: 14px; margin-bottom: 25px; }
-        .detail-box { background: var(--glass-inner-bg); border: 1px solid var(--glass-border); border-radius: 15px; padding: 20px; margin-bottom: 20px; }
-        .detail-box h3 { margin: 0 0 10px 0; font-size: 13px; color: var(--text-muted); }
-        .detail-box p { margin: 0; font-size: 15px; line-height: 1.5; }
-        
-        .grades-wall { background: var(--glass-inner-bg); border: 1px solid var(--glass-border); border-radius: 15px; padding: 20px; }
-        .grades-wall h3 { margin: 0 0 15px 0; font-size: 13px; color: var(--text-muted); }
-        .grades-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-        .grade-chip { width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; font-weight: bold; border: 2px solid var(--text-muted); background: var(--card-bg); color: var(--text); }
-        .grade-chip.g5 { border-color: var(--text); }
-        .avatar-edit { width: 100px; height: 100px; border-radius: 50%; background: var(--glass-inner-bg); border: 2px dashed var(--text-muted); margin: 0 auto 20px auto; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; position: relative; }
-        .avatar-edit img { width: 100%; height: 100%; object-fit: cover; display: none; }
-        .avatar-edit span { font-size: 30px; color: var(--text-muted); }
-        .input-field { width: 100%; background: var(--glass-inner-bg); border: 1px solid var(--glass-border); color: var(--text); padding: 15px; border-radius: 12px; font-size: 16px; margin-bottom: 15px; outline: none; }
-        
-        .theme-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 300; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s; }
-        .theme-modal.active { opacity: 1; pointer-events: all; }
-        .theme-content { background: var(--bg); border: 1px solid var(--card-border); padding: 20px; border-radius: 20px; width: 80%; max-width: 300px; text-align: center; transform: scale(0.9); transition: 0.3s; color: var(--text); }
-        .theme-modal.active .theme-content { transform: scale(1); }
-        .theme-option { display: block; width: 100%; padding: 12px; margin-bottom: 10px; background: var(--card-bg); color: var(--text); border: 1px solid var(--card-border); border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .profile-btn img { width: 100%; height: 100%; object-fit: cover; display: none; }.school-status { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: var(--text-muted); }
+.school-status strong { color: var(--text); }
 
-        /* ИИ и ЧАТ */
-        .ai-fab { position: fixed; bottom: 90px; right: 20px; width: 60px; height: 60px; border-radius: 50%; background: #d81b60; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 15px rgba(216, 27, 96, 0.5); cursor: pointer; z-index: 150; transition: transform 0.2s; }
+.tabs-nav { position: fixed; bottom: 20px; left: 15px; right: 15px; max-width: 570px; margin: 0 auto; background: var(--nav-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 16px; padding: 5px; z-index: 100; display: flex; overflow: hidden; transition: 0.3s; }
+.tab-indicator { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(33.333% - 3.33px); background: var(--indicator-bg); border-radius: 12px; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s; z-index: 1; }
+.tab-btn { flex: 1; background: none; border: none; color: var(--text-muted); font-size: 13px; font-weight: bold; padding: 10px 0; border-radius: 12px; cursor: pointer; transition: color 0.2s; position: relative; z-index: 2; }
+.tab-btn.active { color: var(--indicator-text) !important; }
+
+.tab-content { display: none; animation: fadeIn 0.4s ease; }
+.tab-content.active { display: block; }
+.card { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; color: var(--text); }
+.card h2 { font-size: 15px; margin: 0; font-weight: 500; }
+.card .grade { font-size: 18px; font-weight: bold; width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--text); }
+
+.schedule-grid { display: flex; flex-direction: column; gap: 12px; }
+.day-block { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); border-radius: 16px; padding: 15px; color: var(--text); transition: 0.3s; }
+.day-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; }
+.lesson-item { display: flex; gap: 10px; padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--card-border); }
+.lesson-item:last-child { border-bottom: none; }
+.lesson-num { color: var(--text-muted); font-weight: bold; width: 15px; }
+.lesson-info { flex: 1; }
+.lesson-subject { font-weight: 500; margin-bottom: 2px; }
+.lesson-teacher { color: var(--text-muted); font-size: 11px; }
+
+.slide-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-left: 1px solid var(--glass-border); z-index: 200; padding: 20px; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; color: var(--text); }
+.slide-screen.active { transform: translateX(0); }
+.back-btn { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text); border-radius: 10px; font-size: 16px; cursor: pointer; padding: 8px 15px; margin-bottom: 20px; backdrop-filter: blur(5px); }
+.detail-title { font-size: 32px; margin: 0 0 5px 0; }
+.detail-teacher { color: var(--text-muted); font-size: 14px; margin-bottom: 25px; }
+.detail-box { background: var(--glass-inner-bg); border: 1px solid var(--glass-border); border-radius: 15px; padding: 20px; margin-bottom: 20px; }
+.detail-box h3 { margin: 0 0 10px 0; font-size: 13px; color: var(--text-muted); }
+.detail-box p { margin: 0; font-size: 15px; line-height: 1.5; }
+
+.grades-wall { background: var(--glass-inner-bg); border: 1px solid var(--glass-border); border-radius: 15px; padding: 20px; }
+.grades-wall h3 { margin: 0 0 15px 0; font-size: 13px; color: var(--text-muted); }
+.grades-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.grade-chip { width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; font-weight: bold; border: 2px solid var(--text-muted); background: var(--card-bg); color: var(--text); }
+.grade-chip.g5 { border-color: var(--text); }
+.avatar-edit { width: 100px; height: 100px; border-radius: 50%; background: var(--glass-inner-bg); border: 2px dashed var(--text-muted); margin: 0 auto 20px auto; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; position: relative; }
+.avatar-edit img { width: 100%; height: 100%; object-fit: cover; display: none; }
+.avatar-edit span { font-size: 30px; color: var(--text-muted); }
+.input-field { width: 100%; background: var(--glass-inner-bg); border: 1px solid var(--glass-border); color: var(--text); padding: 15px; border-radius: 12px; font-size: 16px; margin-bottom: 15px; outline: none; }
+
+.theme-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 300; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s; }
+.theme-modal.active { opacity: 1; pointer-events: all; }
+.theme-content { background: var(--bg); border: 1px solid var(--card-border); padding: 20px; border-radius: 20px; width: 80%; max-width: 300px; text-align: center; transform: scale(0.9); transition: 0.3s; color: var(--text); }
+.theme-modal.active .theme-content { transform: scale(1); }
+.theme-option { display: block; width: 100%; padding: 12px; margin-bottom: 10px; background: var(--card-bg); color: var(--text); border: 1px solid var(--card-border); border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }        .ai-fab { position: fixed; bottom: 90px; right: 20px; width: 60px; height: 60px; border-radius: 50%; background: #d81b60; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 15px rgba(216, 27, 96, 0.5); cursor: pointer; z-index: 150; transition: transform 0.2s; font-size: 32px; }
         .ai-fab:active { transform: scale(0.9); }
-        .ai-fab { font-size: 32px; } /* Размер смайлика */
-        
         .ai-chat-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 400; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
         .ai-chat-container.active { transform: translateX(0); }
         .ai-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--card-border); background: var(--card-bg); }
         .ai-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        
         .ai-msg { max-width: 80%; padding: 10px 15px; border-radius: 15px; font-size: 15px; line-height: 1.4; display: flex; flex-direction: column; gap: 5px; }
         .ai-msg.user { align-self: flex-end; background: var(--ai-user-msg); color: var(--text); border-bottom-right-radius: 2px; align-items: flex-end; text-align: right; }
-.ai-msg.user img { max-width: 150px; max-height: 150px; object-fit: cover; border-radius: 10px; margin-top: 5px; display: block; }
+        .ai-msg.user img { max-width: 150px; max-height: 150px; object-fit: cover; border-radius: 10px; margin-top: 5px; display: block; }
         .ai-msg.bot { align-self: flex-start; background: var(--ai-bot-msg); color: var(--text); border-bottom-left-radius: 2px; border: 1px solid var(--card-border); }
-        
-        /* Фото внутри сообщения пользователя */
-        .ai-msg.user img { max-width: 100%; border-radius: 10px; margin-top: 5px; display: block; }
-        
         .ai-input-area { padding: 10px 15px 15px 15px; background: var(--card-bg); border-top: 1px solid var(--card-border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .ai-input { flex: 1; background: var(--glass-inner-bg); border: 1px solid var(--card-border); color: var(--text); padding: 12px; border-radius: 20px; outline: none; font-size: 15px; min-width: 150px; }
-        
-        /* Кнопка прикрепления фото */
         .ai-attach { background: var(--glass-inner-bg); border: 1px solid var(--card-border); color: var(--text); width: 42px; height: 42px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; }
         .ai-attach svg { width: 20px; height: 20px; fill: var(--text-muted); }
-        
-        /* Кнопка отправки */
         .ai-send { background: #007aff; color: white; border: none; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; padding: 0; }
-        .ai-send svg { width: 20px; height: 20px; fill: white; margin-left: -2px; } /* Центрируем стрелку */
-        
+        .ai-send svg { width: 20px; height: 20px; fill: white; margin-left: -2px; }
         #ai-image-preview-container { display: none; width: 100%; padding: 0 15px 10px 15px; background: var(--card-bg); }
         #ai-image-preview { max-height: 80px; border-radius: 10px; border: 1px solid var(--card-border); }
-        
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
-</head><body data-theme="dark">
-  <!-- Красивый экран загрузки -->
-<div id="splash-screen">
-    <div class="splash-robot">🤖</div>
-    <div class="splash-logo">ДНЕВНИК</div>
-</div>
+</head>
+<body data-theme="dark">
+    <div id="splash-screen"><div class="splash-robot">🤖</div><div class="splash-logo">ДНЕВНИК</div></div>
     <canvas id="snow"></canvas>
+    
     <div class="app-container">
         <header>
             <div class="wave-container"><canvas id="waveCanvas"></canvas></div>
             <div class="header-right">
                 <div class="icon-btn" onclick="openThemeModal()"><svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></div>
-              <!-- Кнопка звонка -->
-<a href="tel:+79223875804" class="icon-btn" style="text-decoration: none;">
-    <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-</a>
+                
+                <a href="tel:+79223875804" class="icon-btn" style="text-decoration: none;">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="var(--text)"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                </a>
+
                 <div class="icon-btn profile-btn" onclick="openProfile()"><svg id="profile-icon-svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><img id="profile-icon-img" src=""></div>
             </div>
         </header>
         
-        <div class="school-status" id="school-status">
-            <span id="status-text">Загрузка...</span><span id="status-time"></span>
-        </div>
-        
+        <div class="school-status" id="school-status"><span id="status-text">Загрузка...</span><span id="status-time"></span></div>
         <div id="tab-homework" class="tab-content active"><div id="subjects-list"></div></div>
         <div id="tab-grades" class="tab-content"><div class="schedule-grid" id="all-grades-list"></div></div>
         <div id="tab-schedule" class="tab-content"><div class="schedule-grid" id="schedule-list"></div></div>
     </div>
 
-    <!-- Кнопка ИИ (Смайлик) -->
-<div class="ai-fab" onclick="openAIChat()">🤖</div>
-
+    <div class="ai-fab" onclick="openAIChat()">🤖</div>
     <div class="ai-chat-container" id="ai-chat">
-        <div class="ai-header">
-            <h2 style="margin:0; font-size:18px;">ИИ-Помощник</h2>
-            <button class="back-btn" style="margin:0; padding:5px 10px;" onclick="closeAIChat()">Закрыть</button>
-        </div>
-        <div class="ai-messages" id="ai-messages">
-            <div class="ai-msg bot">Привет! Я твой ИИ-помощник. Прикрепи фото задания и напиши, что нужно сделать!</div>
-        </div>
-        
-        <div id="ai-image-preview-container">
-            <img id="ai-image-preview" src="">
-        </div>
-
+        <div class="ai-header"><h2 style="margin:0; font-size:18px;">ИИ-Помощник</h2><button class="back-btn" style="margin:0; padding:5px 10px;" onclick="closeAIChat()">Закрыть</button></div>
+        <div class="ai-messages" id="ai-messages"><div class="ai-msg bot">Привет! Я твой ИИ-помощник. Прикрепи фото задания и напиши, что нужно сделать!</div></div>
+        <div id="ai-image-preview-container"><img id="ai-image-preview" src=""></div>
         <div class="ai-input-area">
             <input type="file" id="ai-image-input" accept="image/*" style="display: none;" onchange="handleImageSelect(event)">
-            
-            <!-- Кнопка фото (иконка картинки) -->
-            <button class="ai-attach" onclick="document.getElementById('ai-image-input').click()">
-                <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
-            </button>
-            
+            <button class="ai-attach" onclick="document.getElementById('ai-image-input').click()"><svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></button>
             <input type="text" id="ai-input" class="ai-input" placeholder="Спроси что-нибудь..." onkeypress="handleAIKeyPress(event)">
-            
-            <!-- Кнопка отправить (идеально ровный круг и стрелка по центру) -->
-            <button class="ai-send" onclick="sendAIMessage()">
-    <svg viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
-            </button>
+            <button class="ai-send" onclick="sendAIMessage()"><svg viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg></button>
         </div>
+    </div><div class="theme-modal" id="theme-modal" onclick="closeThemeModal()">
+    <div class="theme-content" onclick="event.stopPropagation()">
+        <h2 style="margin-top:0; margin-bottom:15px;">Выбор темы</h2>
+        <button class="theme-option" onclick="setTheme('dark')">Темная 🌑</button>
+        <button class="theme-option" onclick="setTheme('light')">Светлая ☀️</button>
+        <button class="theme-option" onclick="setTheme('auto')">Системная ⚙️</button>
+        <button class="theme-option" onclick="setTheme('sakura')" style="color: #d81b60;">Сакура 🌸</button>
+        <button class="back-btn" style="margin-top: 15px; margin-bottom: 0; width: 100%;" onclick="closeThemeModal()">Закрыть</button>
     </div>
+</div>
 
-    <div class="theme-modal" id="theme-modal" onclick="closeThemeModal()">
-        <div class="theme-content" onclick="event.stopPropagation()">
-            <h2 style="margin-top:0; margin-bottom:15px;">Выбор темы</h2>
-            <button class="theme-option" onclick="setTheme('dark')">Темная 🌑</button>
-            <button class="theme-option" onclick="setTheme('light')">Светлая ☀️</button>
-            <button class="theme-option" onclick="setTheme('auto')">Системная ⚙️</button>
-            <button class="theme-option" onclick="setTheme('sakura')" style="color: #d81b60;">Сакура 🌸</button>
-            <button class="back-btn" style="margin-top: 15px; margin-bottom: 0; width: 100%;" onclick="closeThemeModal()">Закрыть</button>
-        </div>
-    </div>
+<div class="tabs-nav" id="tabs-nav">
+    <div class="tab-indicator" id="tab-indicator"></div>
+    <button class="tab-btn active" onclick="switchTab(0)">Домашка</button>
+    <button class="tab-btn" onclick="switchTab(1)">Оценки</button>
+    <button class="tab-btn" onclick="switchTab(2)">Расписание</button>
+</div>
 
-    <div class="tabs-nav" id="tabs-nav">
-        <div class="tab-indicator" id="tab-indicator"></div>
-        <button class="tab-btn active" onclick="switchTab(0)">Домашка</button>
-        <button class="tab-btn" onclick="switchTab(1)">Оценки</button>
-        <button class="tab-btn" onclick="switchTab(2)">Расписание</button>
-    </div>
+<div class="slide-screen" id="detail-screen">
+    <button class="back-btn" onclick="closeDetail()">← Назад</button>
+    <h1 class="detail-title" id="detail-subject">Предмет</h1>
+    <p class="detail-teacher" id="detail-teacher">Учитель</p>
+    <div class="detail-box"><h3>Домашнее задание</h3><p id="detail-homework">Текст домашки...</p></div>
+    <div class="grades-wall"><h3>Все оценки по предмету</h3><div class="grades-list" id="detail-grades-list"></div></div>
+</div>
 
-    <div class="slide-screen" id="detail-screen">
-        <button class="back-btn" onclick="closeDetail()">← Назад</button>
-        <h1 class="detail-title" id="detail-subject">Предмет</h1>
-        <p class="detail-teacher" id="detail-teacher">Учитель</p>
-        <div class="detail-box"><h3>Домашнее задание</h3><p id="detail-homework">Текст домашки...</p></div>
-        <div class="grades-wall"><h3>Все оценки по предмету</h3><div class="grades-list" id="detail-grades-list"></div></div>
-    </div>
+<div class="slide-screen" id="profile-screen">
+    <button class="back-btn" onclick="closeProfile()">← Назад</button>
+    <h1 class="detail-title">Профиль</h1>
+    <div class="avatar-edit" onclick="document.getElementById('avatar-input').click()"><span id="avatar-placeholder">📷</span><img id="avatar-preview" src=""></div>
+    <input type="file" id="avatar-input" accept="image/*" style="display: none;" onchange="handleAvatar(event)">
+    <input type="text" id="nickname-input" class="input-field" placeholder="Введи свой ник" onchange="saveNickname()">
+    <div class="detail-box"><h3>Общее время в приложении</h3><p id="session-timer">00:00:00</p></div>
+</div>
 
-    <div class="slide-screen" id="profile-screen">
-        <button class="back-btn" onclick="closeProfile()">← Назад</button>
-        <h1 class="detail-title">Профиль</h1>
-        <div class="avatar-edit" onclick="document.getElementById('avatar-input').click()"><span id="avatar-placeholder">📷</span><img id="avatar-preview" src=""></div>
-        <input type="file" id="avatar-input" accept="image/*" style="display: none;" onchange="handleAvatar(event)">
-        <input type="text" id="nickname-input" class="input-field" placeholder="Введи свой ник" onchange="saveNickname()">
-        <div class="detail-box"><h3>Общее время в приложении</h3><p id="session-timer">00:00:00</p></div>
-    </div><script>
+<script>
     window.onerror = function(msg) { alert("Ошибка в коде: " + msg); };
-
+    
     var schoolData = [
         { subject: "Алгебра", grade: "5", history: [5, 4, 5, 5, 3, 4, 5], homework: "Стр. 45, № 12, 13.", teacher: "Кадочникова А.В." },
         { subject: "Геометрия", grade: "4", history: [4, 4, 5, 3, 4], homework: "Упражнение 120.", teacher: "Кадочникова А.В." },
@@ -247,7 +189,7 @@
         { subject: "Музыка", grade: "4", history: [4, 5, 4], homework: "Симфония №5.", teacher: "Шаршапина А.А." },
         { subject: "РМГ", grade: "5", history: [5, 4, 5], homework: "Повторение.", teacher: "Кадочникова А.В." }
     ];
-
+    
     var scheduleData = {
         "Понедельник": [ { subject: "Разговоры о важном", teacher: "Классный руководитель" }, { subject: "Информатика", teacher: "Храмцова О.А." }, { subject: "Физкультура", teacher: "Солдатова Е.Б." }, { subject: "Геометрия", teacher: "Кадочникова А.В." }, { subject: "История", teacher: "Бударина М.В." }, { subject: "ОБЗР", teacher: "Суханов А.А." } ],
         "Вторник": [ { subject: "Геометрия", teacher: "Кадочникова А.В." }, { subject: "Алгебра", teacher: "Кадочникова А.В." }, { subject: "Русский язык", teacher: "Устюгова Н.А." }, { subject: "География", teacher: "Петрова Е.С." }, { subject: "Биология", teacher: "Хохлова Е.Н." }, { subject: "Физика", teacher: "Ульянов А.В." } ],
@@ -255,110 +197,57 @@
         "Четверг": [ { subject: "История", teacher: "Бударина М.В." }, { subject: "Биология", teacher: "Хохлова Е.Н." }, { subject: "Алгебра", teacher: "Кадочникова А.В." }, { subject: "РМГ", teacher: "Кадочникова А.В." }, { subject: "Музыка", teacher: "Шаршапина А.А." }, { subject: "Литература", teacher: "Устюгова Н.А." } ],
         "Пятница": [ { subject: "География", teacher: "Петрова Е.С." }, { subject: "Физика", teacher: "Ульянов А.В." }, { subject: "Английский язык", teacher: "Верховцева М.С." }, { subject: "Русский язык", teacher: "Устюгова Н.А." }, { subject: "Химия", teacher: "Постникова Л.В." } ]
     };
-
-    var bells = [ { start: "08:00", end: "08:40" }, { start: "08:45", end: "09:25" }, { start: "09:45", end: "10:25" }, { start: "10:45", end: "11:25" }, { start: "11:45", end: "12:25" }, { start: "12:30", end: "13:10" } ];
-    function timeToMins(timeStr) { var parts = timeStr.split(':'); return parseInt(parts[0]) * 60 + parseInt(parts[1]); }
-
-    var currentBase64Image = null; 
-
-    function openAIChat() { 
-    document.getElementById('ai-chat').classList.add('active'); 
-    history.pushState({ screen: 'ai-chat' }, '');
-}
-function closeAIChat() { 
-    document.getElementById('ai-chat').classList.remove('active'); 
-    if (history.state && history.state.screen === 'ai-chat') {
-        history.back();
-    }
-}
-    function handleAIKeyPress(e) { if (e.key === 'Enter') sendAIMessage(); }
     
-    // Специальная функция для отрисовки сообщения пользователя с фото
-    function appendUserMessage(text, imgSrc) {
-        var msgs = document.getElementById('ai-messages'); 
-        var div = document.createElement('div'); 
-        div.className = 'ai-msg user'; 
+    var bells = [ { start: "08:00", end: "08:40" }, { start: "08:45", end: "09:25" }, { start: "09:45", end: "10:25" }, { start: "10:45", end: "11:25" }, { start: "11:45", end: "12:25" }, { start: "12:30", end: "13:10" } ];
+    
+    function timeToMins(timeStr) { var parts = timeStr.split(':'); return parseInt(parts[0]) * 60 + parseInt(parts[1]); }        var currentBase64Image = null; 
         
-        if (text) {
-            var textDiv = document.createElement('div');
-            textDiv.innerText = text;
-            div.appendChild(textDiv);
+        function openAIChat() { document.getElementById('ai-chat').classList.add('active'); history.pushState({ screen: 'ai-chat' }, ''); }
+        function closeAIChat() { document.getElementById('ai-chat').classList.remove('active'); if (history.state && history.state.screen === 'ai-chat') { history.back(); } }
+        function handleAIKeyPress(e) { if (e.key === 'Enter') sendAIMessage(); }
+        
+        function appendUserMessage(text, imgSrc) {
+            var msgs = document.getElementById('ai-messages'); var div = document.createElement('div'); div.className = 'ai-msg user'; 
+            if (text) { var textDiv = document.createElement('div'); textDiv.innerText = text; div.appendChild(textDiv); }
+            if (imgSrc) { var img = document.createElement('img'); img.src = imgSrc; div.appendChild(img); }
+            msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight;
         }
-        if (imgSrc) {
-            var img = document.createElement('img');
-            img.src = imgSrc;
-            div.appendChild(img);
+        function appendBotMessage(text) {
+            var msgs = document.getElementById('ai-messages'); var div = document.createElement('div'); div.className = 'ai-msg bot'; div.innerText = text; 
+            msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight; return div;
+        }
+        function handleImageSelect(event) {
+            var file = event.target.files[0]; if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) { currentBase64Image = e.target.result; document.getElementById('ai-image-preview').src = currentBase64Image; document.getElementById('ai-image-preview-container').style.display = 'block'; };
+            reader.readAsDataURL(file);
         }
         
-        msgs.appendChild(div); 
-        msgs.scrollTop = msgs.scrollHeight;
-    }
-
-    function appendBotMessage(text) {
-        var msgs = document.getElementById('ai-messages'); 
-        var div = document.createElement('div'); 
-        div.className = 'ai-msg bot'; 
-        div.innerText = text; 
-        msgs.appendChild(div); 
-        msgs.scrollTop = msgs.scrollHeight;
-        return div;
-    }
-
-    function handleImageSelect(event) {
-        var file = event.target.files[0];
-        if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function(e) {
-            currentBase64Image = e.target.result;
-            document.getElementById('ai-image-preview').src = currentBase64Image;
-            document.getElementById('ai-image-preview-container').style.display = 'block';
-        };
-        reader.readAsDataURL(file);
-    }
-
-    async function sendAIMessage() {
-        var input = document.getElementById('ai-input'); 
-        var text = input.value.trim(); 
-        if (!text && !currentBase64Image) return;
-
-        // Отрисовываем сообщение пользователя (с фото и/или текстом)
-        appendUserMessage(text, currentBase64Image);
-        
-        input.value = '';
-        var loadingMsg = appendBotMessage("Смотрю и думаю..."); 
-
-        var now = new Date();
-        var today = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'][now.getDay()];
-        var timeStr = now.getHours() + ":" + (now.getMinutes() < 10 ? '0' + now.getMinutes() : now.getMinutes());
-
-        var context = "Ты — умный ИИ-помощник в школьном дневнике. Отвечай кратко и по делу. Если ученик прислал фото задания, реши его и дай подробный ответ.\n";
-        context += "Сейчас " + today + ", время " + timeStr + ".\n";
-        context += "Расписание звонков: 1) 8:00-8:40, 2) 8:45-9:25, 3) 9:45-10:25, 4) 10:45-11:25, 5) 11:45-12:25, 6) 12:30-13:10.\n";
-        context += "ПОЛНОЕ РАСПИСАНИЕ НА НЕДЕЛЮ:\n";
-        for (var day in scheduleData) { if (scheduleData.hasOwnProperty(day)) { context += day + ": " + scheduleData[day].map((s, i) => (i+1) + ". " + s.subject).join(", ") + "\n"; } }
-        context += "\nДомашние задания: " + schoolData.map(s => s.subject + ": " + s.homework).join(" | ") + ".\n";
-        context += "ВАЖНОЕ ПРАВИЛО: Если спрашивают про уроки, бери данные строго из расписания. Не выдумывай.\n";
-        context += "Вопрос ученика: " + (text || "Помоги с заданием на фото.");
-
-        try {
-            var messages = [];
-            if (currentBase64Image) {
-                messages = [{ role: "user", content: [{ type: "text", text: context }, { type: "image_url", image_url: { url: currentBase64Image } }] }];
-            } else {
-                messages = [{ role: "user", content: context }];
-            }
-
-            const response = await puter.ai.chat(messages, { model: 'gpt-4o' });
-            loadingMsg.innerText = response;
-
-            currentBase64Image = null;
-            document.getElementById('ai-image-preview').src = '';
-            document.getElementById('ai-image-preview-container').style.display = 'none';
-
-        } catch (error) {
-            loadingMsg.innerText = "Ошибка ИИ: " + error.message + ". Попробуй еще раз.";
+        async function sendAIMessage() {
+            var input = document.getElementById('ai-input'); var text = input.value.trim(); 
+            if (!text && !currentBase64Image) return;
+            appendUserMessage(text, currentBase64Image); input.value = '';
+            var loadingMsg = appendBotMessage("Смотрю и думаю..."); 
+            var now = new Date(); var today = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'][now.getDay()];
+            var timeStr = now.getHours() + ":" + (now.getMinutes() < 10 ? '0' + now.getMinutes() : now.getMinutes());
+            var context = "Ты — умный ИИ-помощник в школьном дневнике. Отвечай кратко и по делу. Если ученик прислал фото задания, реши его и дай подробный ответ.\n";
+            context += "Сейчас " + today + ", время " + timeStr + ".\nРасписание звонков: 1) 8:00-8:40, 2) 8:45-9:25, 3) 9:45-10:25, 4) 10:45-11:25, 5) 11:45-12:25, 6) 12:30-13:10.\n";
+            context += "ПОЛНОЕ РАСПИСАНИЕ НА НЕДЕЛЮ:\n";
+            for (var day in scheduleData) { if (scheduleData.hasOwnProperty(day)) { context += day + ": " + scheduleData[day].map((s, i) => (i+1) + ". " + s.subject).join(", ") + "\n"; } }
+            context += "\nДомашние задания: " + schoolData.map(s => s.subject + ": " + s.homework).join(" | ") + ".\n";
+            context += "ВАЖНОЕ ПРАВИЛО: Если спрашивают про уроки, бери данные строго из расписания. Не выдумывай.\n";
+            context += "Вопрос ученика: " + (text || "Помоги с заданием на фото.");
+            try {
+                var messages = [];
+                if (currentBase64Image) { messages = [{ role: "user", content: [{ type: "text", text: context }, { type: "image_url", image_url: { url: currentBase64Image } }] }]; } 
+                else { messages = [{ role: "user", content: context }]; }
+                const response = await puter.ai.chat(messages, { model: 'gpt-4o' });
+                loadingMsg.innerText = response;
+                currentBase64Image = null; document.getElementById('ai-image-preview').src = ''; document.getElementById('ai-image-preview-container').style.display = 'none';
+            } catch (error) { loadingMsg.innerText = "Ошибка ИИ: " + error.message + ". Попробуй еще раз."; }
         }
-    }        function openThemeModal() { document.getElementById('theme-modal').classList.add('active'); }
+
+        function openThemeModal() { document.getElementById('theme-modal').classList.add('active'); }
         function closeThemeModal() { document.getElementById('theme-modal').classList.remove('active'); }
         function applySystemTheme() { var currentTheme = localStorage.getItem('appTheme') || 'dark'; if (currentTheme === 'auto') { var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches; document.body.setAttribute('data-theme', prefersDark ? 'dark' : 'light'); } else { document.body.setAttribute('data-theme', currentTheme); } }
         function setTheme(theme) { localStorage.setItem('appTheme', theme); applySystemTheme(); closeThemeModal(); }
@@ -401,31 +290,10 @@ function closeAIChat() {
         function openProfile() { document.getElementById('profile-screen').classList.add('active'); history.pushState({ screen: 'profile' }, ''); }
         function closeProfile() { document.getElementById('profile-screen').classList.remove('active'); if (history.state && history.state.screen === 'profile') history.back(); }
 
-        window.addEventListener('popstate', function(event) {
-    var d = document.getElementById('detail-screen');
-    var p = document.getElementById('profile-screen');
-    var ai = document.getElementById('ai-chat');
-    if (d.classList.contains('active')) d.classList.remove('active');
-    if (p.classList.contains('active')) p.classList.remove('active');
-    if (ai.classList.contains('active')) ai.classList.remove('active');
-});
-        function addSwipeToClose(elementId, closeFunc) { var el = document.getElementById(elementId); var startX = 0, startY = 0; el.addEventListener('touchstart', function(e) { startX = e.changedTouches[0].screenX; startY = e.changedTouches[0].screenY; }, {passive: true}); el.addEventListener('touchend', function(e) { var endX = e.changedTouches[0].screenX; var endY = e.changedTouches[0].screenY; if (startX > window.innerWidth - 50 && (startX - endX) > 80 && Math.abs(endY - startY) < 50) closeFunc(); }, {passive: true}); }
-        function addSwipeToClose(elementId, closeFunc) { 
-    var el = document.getElementById(elementId); 
-    var startX = 0, startY = 0; 
-    el.addEventListener('touchstart', function(e) { 
-        startX = e.changedTouches[0].screenX; 
-        startY = e.changedTouches[0].screenY; 
-    }, {passive: true}); 
-    el.addEventListener('touchend', function(e) { 
-        var endX = e.changedTouches[0].screenX; 
-        var endY = e.changedTouches[0].screenY; 
-        // Если палец начал движение в правой половине экрана (startX > window.innerWidth / 2) и провел влево
-        if (startX > (window.innerWidth / 2) && (startX - endX) > 80 && Math.abs(endY - startY) < 60) {
-            closeFunc(); 
-        }
-    }, {passive: true}); 
-        }
+        window.addEventListener('popstate', function(event) { var d = document.getElementById('detail-screen'); var p = document.getElementById('profile-screen'); var ai = document.getElementById('ai-chat'); if (d.classList.contains('active')) d.classList.remove('active'); if (p.classList.contains('active')) p.classList.remove('active'); if (ai.classList.contains('active')) ai.classList.remove('active'); });
+        
+        function addSwipeToClose(elementId, closeFunc) { var el = document.getElementById(elementId); var startX = 0, startY = 0; el.addEventListener('touchstart', function(e) { startX = e.changedTouches[0].screenX; startY = e.changedTouches[0].screenY; }, {passive: true}); el.addEventListener('touchend', function(e) { var endX = e.changedTouches[0].screenX; var endY = e.changedTouches[0].screenY; if (startX > (window.innerWidth / 2) && (startX - endX) > 80 && Math.abs(endY - startY) < 60) { closeFunc(); } }, {passive: true}); }
+        addSwipeToClose('detail-screen', closeDetail); addSwipeToClose('profile-screen', closeProfile); addSwipeToClose('ai-chat', closeAIChat);
 
         function saveNickname() { localStorage.setItem('userNick', document.getElementById('nickname-input').value); }
         function handleAvatar(event) { var file = event.target.files[0]; if (file) { var reader = new FileReader(); reader.onload = function(e) { localStorage.setItem('userAvatar', e.target.result); applyProfileSettings(); }; reader.readAsDataURL(file); } }
@@ -440,35 +308,19 @@ function closeAIChat() {
         function drawParticles() { ctx.clearRect(0, 0, canvas.width, canvas.height); var isSakura = document.body.getAttribute('data-theme') === 'sakura'; var particleColor = getComputedStyle(document.body).getPropertyValue('--particle').trim(); for (var i = 0; i < particleArray.length; i++) { var p = particleArray[i]; ctx.fillStyle = particleColor; ctx.beginPath(); if (isSakura) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180); ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); p.rot += p.rotSpeed; } else { ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); } p.y += p.d; p.x += Math.sin(p.y / 50) * p.sway * 0.5; if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; } } requestAnimationFrame(drawParticles); }
 
         window.onload = function() {
-            
-          // Прячем экран загрузки через 1.5 секунды
-setTimeout(function() {
-    var splash = document.getElementById('splash-screen');
-    if (splash) splash.classList.add('hidden');
-}, 1500);
-              try {
+            setTimeout(function() { var splash = document.getElementById('splash-screen'); if (splash) splash.classList.add('hidden'); }, 1500);
+            try {
                 applySystemTheme(); updateSchoolStatus(); setInterval(updateSchoolStatus, 30000);
                 renderSubjects(); renderAllGrades(); renderSchedule(); applyProfileSettings(); updateTimerDisplay(); switchTab(0);
                 initCanvas(); drawParticles();
                 var c = document.getElementById('waveCanvas');
-                if(c) {
-                    var wctx = c.getContext('2d'); c.width = 60; c.height = 40; var offset = 0;
-                    function drawWave() { wctx.clearRect(0,0,60,40); wctx.beginPath(); wctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--text').trim(); wctx.lineWidth = 2; for (var x = 0; x <= 60; x++) { var y = 20 + Math.sin((x/60)*Math.PI*2 + offset) * 8; if (x===0) wctx.moveTo(x,y); else wctx.lineTo(x,y); } wctx.stroke(); offset += 0.1; requestAnimationFrame(drawWave); }
-                    drawWave();
-                }
-            } catch (e) {
-                alert("Ошибка при загрузке: " + e.message);
-            }
+                if(c) { var wctx = c.getContext('2d'); c.width = 60; c.height = 40; var offset = 0; function drawWave() { wctx.clearRect(0,0,60,40); wctx.beginPath(); wctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--text').trim(); wctx.lineWidth = 2; for (var x = 0; x <= 60; x++) { var y = 20 + Math.sin((x/60)*Math.PI*2 + offset) * 8; if (x===0) wctx.moveTo(x,y); else wctx.lineTo(x,y); } wctx.stroke(); offset += 0.1; requestAnimationFrame(drawWave); } drawWave(); }
+            } catch (e) { alert("Ошибка при загрузке: " + e.message); }
         };
         window.addEventListener('resize', initCanvas);
-    </script>
-    <script>
+
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                    .then(reg => console.log('Service Worker зарегистрирован'))
-                    .catch(err => console.log('Ошибка регистрации SW', err));
-            });
+            window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(err => console.log('Ошибка SW', err)); });
         }
     </script>
 </body>

@@ -42,7 +42,11 @@
 .tab-content.active { display: block; }
 .card { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; color: var(--text); }
 .card h2 { font-size: 15px; margin: 0; font-weight: 500; }
-.card .grade { font-size: 18px; font-weight: bold; width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid var(--text); }
+
+/* НОВЫЕ СТИЛИ ДЛЯ ОЦЕНОК В ФОРМЕ ОБЛАКА */
+.card-grade-svg { width: 34px; height: 34px; flex-shrink: 0; }
+.card-grade-svg path { fill: var(--card-bg); stroke: var(--text); stroke-width: 6; stroke-linejoin: round; }
+.card-grade-svg text { fill: var(--text); font-size: 36px; font-weight: bold; font-family: inherit; }
 
 .schedule-grid { display: flex; flex-direction: column; gap: 12px; }
 .day-block { background: var(--card-bg); backdrop-filter: blur(5px); border: 1px solid var(--card-border); border-radius: 16px; padding: 15px; color: var(--text); transition: 0.3s; }
@@ -67,9 +71,12 @@
 .grades-wall h3 { margin: 0 0 15px 0; font-size: 13px; color: var(--text-muted); }
 .grades-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
-.grade-chip { width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; font-weight: bold; border: 2px solid var(--text-muted); background: var(--card-bg); color: var(--text); transition: transform 0.2s ease, box-shadow 0.2s ease; }
-.grade-chip.g5 { border-color: var(--text); }
-.grade-chip.grabbed { transform: translateY(-75px) scale(1.8); z-index: 100; box-shadow: 0 15px 30px rgba(0,0,0,0.8); pointer-events: none; border-color: var(--indicator-bg); }
+/* ОЦЕНКИ НА СТРАНИЦЕ "ВСЕ ОЦЕНКИ" */
+.grade-svg { width: 40px; height: 40px; margin: 2px; transition: transform 0.2s ease, filter 0.2s ease; cursor: pointer; }
+.grade-svg path { fill: var(--card-bg); stroke: var(--text); stroke-width: 6; stroke-linejoin: round; }
+.grade-svg text { fill: var(--text); font-size: 36px; font-weight: bold; font-family: inherit; }
+/* Эффект при зажатии (увеличение и поднятие) */
+.grade-svg.grabbed { transform: translateY(-75px) scale(1.8); z-index: 100; filter: drop-shadow(0 15px 20px rgba(0,0,0,0.8)); pointer-events: none; }
 
 .avatar-edit { width: 100px; height: 100px; border-radius: 50%; background: var(--glass-inner-bg); border: 2px dashed var(--text-muted); margin: 0 auto 20px auto; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; position: relative; }
 .avatar-edit img { width: 100%; height: 100%; object-fit: cover; display: none; }
@@ -173,6 +180,15 @@
 <script>
     window.onerror = function(msg) { alert("Ошибка в коде: " + msg); };
     
+    // ИДЕАЛЬНАЯ ФОРМА ОБЛАКА/ЦВЕТКА ДЛЯ ОЦЕНОК
+    function getGradeSVG(grade, className) {
+        var pathD = "M 50 10 A 16 16 0 0 1 70 20 A 16 16 0 0 1 85 35 A 16 16 0 0 1 85 55 A 16 16 0 0 1 75 75 A 16 16 0 0 1 55 85 A 16 16 0 0 1 35 85 A 16 16 0 0 1 20 70 A 16 16 0 0 1 15 50 A 16 16 0 0 1 20 30 A 16 16 0 0 1 35 20 Z";
+        return '<svg class="' + className + '" viewBox="0 0 100 100">' +
+               '<path d="' + pathD + '" />' +
+               '<text x="50" y="56" text-anchor="middle" dominant-baseline="middle">' + grade + '</text>' +
+               '</svg>';
+    }
+
     var schoolData = [
         { subject: "Алгебра", grade: "5", history: [5, 4, 5, 5, 3, 4, 5], homework: "Стр. 45, № 12, 13.", teacher: "Кадочникова А.В." },
         { subject: "Геометрия", grade: "4", history: [4, 4, 5, 3, 4], homework: "Упражнение 120.", teacher: "Кадочникова А.В." },
@@ -282,8 +298,31 @@
         tabsNav.addEventListener('touchmove', function(e) { if (!isDragging) return; var deltaX = e.touches[0].clientX - startX; var percentDelta = (deltaX / (tabsNav.offsetWidth / 3)) * 100; var currentTranslatePercent = (startTabIndex * 100) + percentDelta; if (currentTranslatePercent < 0) currentTranslatePercent = 0; if (currentTranslatePercent > 200) currentTranslatePercent = 200; indicator.style.transform = 'translateX(' + currentTranslatePercent + '%)'; var hoverIndex = Math.round(currentTranslatePercent / 100); if (hoverIndex > 2) hoverIndex = 2; if (hoverIndex < 0) hoverIndex = 0; if (hoverIndex !== currentTabIndex) { currentTabIndex = hoverIndex; updateContentClasses(hoverIndex); } });
         tabsNav.addEventListener('touchend', function(e) { if (!isDragging) return; isDragging = false; indicator.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)'; indicator.style.transform = 'translateX(' + (currentTabIndex * 100) + '%)'; });
 
-        function renderSubjects() { var container = document.getElementById('subjects-list'); container.innerHTML = ''; for (var i = 0; i < schoolData.length; i++) { var item = schoolData[i]; var card = document.createElement('div'); card.className = 'card'; card.innerHTML = '<h2>' + item.subject + '</h2><div class="grade">' + item.grade + '</div>'; card.onclick = (function(data) { return function() { openDetail(data); }; })(item); container.appendChild(card); } }
-        function renderAllGrades() { var container = document.getElementById('all-grades-list'); container.innerHTML = ''; for (var i = 0; i < schoolData.length; i++) { var item = schoolData[i]; if (item.history && item.history.length > 0) { var block = document.createElement('div'); block.className = 'day-block'; var html = '<div class="day-title">' + item.subject + '</div><div class="grades-list">'; for (var j = item.history.length - 1; j >= 0; j--) html += '<div class="grade-chip g' + item.history[j] + '">' + item.history[j] + '</div>'; html += '</div>'; block.innerHTML = html; container.appendChild(block); } } }
+        function renderSubjects() { 
+            var container = document.getElementById('subjects-list'); container.innerHTML = ''; 
+            for (var i = 0; i < schoolData.length; i++) { 
+                var item = schoolData[i]; var card = document.createElement('div'); card.className = 'card'; 
+                card.innerHTML = '<h2>' + item.subject + '</h2>' + getGradeSVG(item.grade, 'card-grade-svg'); 
+                card.onclick = (function(data) { return function() { openDetail(data); }; })(item); 
+                container.appendChild(card); 
+            } 
+        }
+        
+        function renderAllGrades() { 
+            var container = document.getElementById('all-grades-list'); container.innerHTML = ''; 
+            for (var i = 0; i < schoolData.length; i++) { 
+                var item = schoolData[i]; 
+                if (item.history && item.history.length > 0) { 
+                    var block = document.createElement('div'); block.className = 'day-block'; 
+                    var html = '<div class="day-title">' + item.subject + '</div><div class="grades-list">'; 
+                    for (var j = item.history.length - 1; j >= 0; j--) { 
+                        html += getGradeSVG(item.history[j], 'grade-svg'); 
+                    } 
+                    html += '</div>'; block.innerHTML = html; container.appendChild(block); 
+                } 
+            } 
+        }
+        
         function renderSchedule() { var container = document.getElementById('schedule-list'); container.innerHTML = ''; for (var day in scheduleData) { if (scheduleData.hasOwnProperty(day)) { var lessons = scheduleData[day]; var dayBlock = document.createElement('div'); dayBlock.className = 'day-block'; var html = '<div class="day-title">' + day + '</div>'; for (var i = 0; i < lessons.length; i++) { var bellStr = (i < bells.length) ? ('<span style="float:right; font-size:11px; color:var(--text-muted);">' + bells[i].start + ' - ' + bells[i].end + '</span>') : ''; html += '<div class="lesson-item"><div class="lesson-num">' + (i + 1) + '</div><div class="lesson-info"><div class="lesson-subject">' + lessons[i].subject + bellStr + '</div><div class="lesson-teacher">' + lessons[i].teacher + '</div></div></div>'; } dayBlock.innerHTML = html; container.appendChild(dayBlock); } } }
 
         function initGradeTouchInteraction() {
@@ -297,8 +336,9 @@
                 var targetChip = null;
                 
                 for (var i = 0; i < elems.length; i++) {
-                    if (elems[i].classList.contains('grade-chip')) {
-                        targetChip = elems[i];
+                    var svg = elems[i].closest('.grade-svg');
+                    if (svg) {
+                        targetChip = svg;
                         break;
                     }
                 }
@@ -326,7 +366,15 @@
             container.addEventListener('touchcancel', endTouch);
         }
 
-        function openDetail(item) { document.getElementById('detail-subject').innerText = item.subject; document.getElementById('detail-teacher').innerText = 'Учитель: ' + item.teacher; document.getElementById('detail-homework').innerText = item.homework; var gList = document.getElementById('detail-grades-list'); gList.innerHTML = ''; for (var i = item.history.length - 1; i >= 0; i--) { var chip = document.createElement('div'); chip.className = 'grade-chip g' + item.history[i]; chip.innerText = item.history[i]; gList.appendChild(chip); } document.getElementById('detail-screen').classList.add('active'); history.pushState({ screen: 'detail' }, ''); }
+        function openDetail(item) { 
+            document.getElementById('detail-subject').innerText = item.subject; document.getElementById('detail-teacher').innerText = 'Учитель: ' + item.teacher; document.getElementById('detail-homework').innerText = item.homework; 
+            var gList = document.getElementById('detail-grades-list'); gList.innerHTML = ''; 
+            for (var i = item.history.length - 1; i >= 0; i--) { 
+                gList.insertAdjacentHTML('beforeend', getGradeSVG(item.history[i], 'grade-svg'));
+            } 
+            document.getElementById('detail-screen').classList.add('active'); history.pushState({ screen: 'detail' }, ''); 
+        }
+        
         function closeDetail() { document.getElementById('detail-screen').classList.remove('active'); if (history.state && history.state.screen === 'detail') history.back(); }
         function openProfile() { document.getElementById('profile-screen').classList.add('active'); history.pushState({ screen: 'profile' }, ''); }
         function closeProfile() { document.getElementById('profile-screen').classList.remove('active'); if (history.state && history.state.screen === 'profile') history.back(); }

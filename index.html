@@ -406,7 +406,13 @@
         function drawParticles() { ctx.clearRect(0, 0, canvas.width, canvas.height); var isSakura = document.body.getAttribute('data-theme') === 'sakura'; var particleColor = getComputedStyle(document.body).getPropertyValue('--particle').trim(); for (var i = 0; i < particleArray.length; i++) { var p = particleArray[i]; ctx.fillStyle = particleColor; ctx.beginPath(); if (isSakura) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180); ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); p.rot += p.rotSpeed; } else { ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); } p.y += p.d; p.x += Math.sin(p.y / 50) * p.sway * 0.5; if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; } } requestAnimationFrame(drawParticles); }
 
         window.onload = function() {
-            try {
+            
+          // Прячем экран загрузки через 1.5 секунды
+setTimeout(function() {
+    var splash = document.getElementById('splash-screen');
+    if (splash) splash.classList.add('hidden');
+}, 1500);
+              try {
                 applySystemTheme(); updateSchoolStatus(); setInterval(updateSchoolStatus, 30000);
                 renderSubjects(); renderAllGrades(); renderSchedule(); applyProfileSettings(); updateTimerDisplay(); switchTab(0);
                 initCanvas(); drawParticles();
@@ -416,11 +422,6 @@
                     function drawWave() { wctx.clearRect(0,0,60,40); wctx.beginPath(); wctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--text').trim(); wctx.lineWidth = 2; for (var x = 0; x <= 60; x++) { var y = 20 + Math.sin((x/60)*Math.PI*2 + offset) * 8; if (x===0) wctx.moveTo(x,y); else wctx.lineTo(x,y); } wctx.stroke(); offset += 0.1; requestAnimationFrame(drawWave); }
                     drawWave();
                 }
-              // Прячем экран загрузки через 1.5 секунды
-setTimeout(function() {
-    var splash = document.getElementById('splash-screen');
-    if (splash) splash.classList.add('hidden');
-}, 1500);
             } catch (e) {
                 alert("Ошибка при загрузке: " + e.message);
             }
